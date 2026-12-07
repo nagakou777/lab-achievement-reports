@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("event_list", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("photo_event_list", request) }}</h1>
+<p class="note">{{ tr("photo_event_intro", request) }} <a href="/photos">{{ tr("home_photo_action", request) }}</a></p>
+{% include "_fy_select.html" %}
+<div class="scroll">
+<table>
+  <tr><th>{{ tr("date", request) }}</th><th>{{ tr("event_name", request) }}</th><th>{{ tr("name", request) }}</th></tr>
+  {% for e in rows %}
+  <tr><td>{{ e.start_date }}{% if e.end_date and e.end_date != e.start_date %}〜{{ e.end_date }}{% endif %}</td>
+      <td><a href="/photos/events/{{ e.id }}">{{ e.name }}</a>{% if e.place %}（{{ e.place }}）{% endif %}</td><td>{{ e.created_by }}</td></tr>
+  {% else %}<tr><td colspan="3">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

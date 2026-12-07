@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("errors_title", request) }}{% endblock %}
+{% block guide %}trouble{% endblock %}
+{% block admin %}
+<h1>{{ tr("errors_title", request) }}</h1>
+<p class="lead">{{ tr("errors_lead", request) }}</p>
+<table>
+  <tr><th>{{ tr("error_at", request) }}</th><th>{{ tr("error_no", request) }}</th><th>{{ tr("error_page", request) }}</th><th>{{ tr("errors_what", request) }}</th></tr>
+  {% for r in rows %}
+  <tr>
+    <td>{{ r.at.replace("T", " ") }}</td><td><code>{{ r.id }}</code></td>
+    <td><code>{{ r.method }} {{ r.path }}{% if r.query %}?{{ r.query }}{% endif %}</code></td>
+    <td>{{ r.error }}<details><summary>Traceback</summary><pre>{{ r.traceback }}</pre><p>{{ r.version }}</p></details></td>
+  </tr>
+  {% else %}<tr><td colspan="4">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block page %}会議名の結び付け{% endblock %}
+{% block admin %}
+<h1>会議名の結び付け</h1>
+<p class="lead">業績に、「どの学会・雑誌か」（プルダウンの一覧の行＝区分Aの語）を結び付けます。結び付いた業績は、Zipの取り込み（<code>2026_名前_{{ example_word() }}_slide(0).pptx</code> など）が、その学会の業績として見つけて、資料を足せます。</p>
+<p class="muted">フォームで一覧から選んだ業績は、もう結び付いています。ここに出るのは、まだ決まっていないもの（既存の業績は、初めは全部ここに出ます）と、結び付いた語が一覧から無くなったもの（「要結び付け」。一覧の行・語を消したとき。同じ行の語を書き換えたときは、業績も新しい語に付け替わるので出ません）です。一覧にない学会は、先に <a href="/admin/choices?list=domestic_conferences">プルダウンの一覧</a> に足して（区分Aの語を書いて）から選びます。「一覧にない」を選ぶと、結び付けず、この表から外れます。</p>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+{% if reports %}
+<table class="list"><thead><tr><th>報告者</th><th>日付</th><th>種類</th><th>会議名・雑誌名（書いてある文字）</th><th>題目</th><th>結び付ける一覧の行</th></tr></thead><tbody>
+{% for r in reports %}
+<tr>
+  <td>{{ r.row.member_name }}</td><td>{{ r.row.event_date }}</td><td>{{ r.row.category }}</td>
+  <td>{{ r.data.get(code_keys[r.row.category], "") }}{% if r.reason == "orphan" %}<br><strong class="warnings">要結び付け：結び付いていた語「{{ r.code }}」が、今の一覧にありません</strong>{% endif %}</td><td><a href="/reports/{{ r.row.id }}">{{ r.row.title }}</a></td>
+  <td><form method="post" action="/admin/venues">
+    <input type="hidden" name="report_id" value="{{ r.row.id }}">
+    <select name="code" aria-label="結び付ける一覧の行" required>
+      <option value="">選んでください</option>
+      {% for w in words %}{% if (w.kind == "journal") == (r.row.category == "A") %}<option value="{{ w.word }}">{{ w.name }}（{{ w.word }}）</option>{% endif %}{% endfor %}
+      <option value="{{ no_code }}">一覧にない（結び付けない）</option>
+    </select>
+    <button type="submit">結び付ける</button></form></td>
+</tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p class="notice">結び付いていない業績はありません。</p>{% endif %}
+{% endblock %}

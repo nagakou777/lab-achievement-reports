@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("import_title", request) }}{% endblock %}
+{% block guide %}import{% endblock %}
+{% block admin %}
+<h1>{{ tr("import_title", request) }}</h1>
+<p>{{ tr("import_intro", request) }}</p>
+<form method="post" enctype="multipart/form-data">
+  <label>{{ tr("csv_file", request) }} <input type="file" name="file" accept=".csv" required></label>
+  <button type="submit" class="primary">{{ tr("preview", request) }}</button>
+</form>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+{% if batch_id %}
+<h2>{{ tr("preview_count", request) }}（{{ rows|length }}）</h2>
+{% if unknown %}<p class="warnings">{{ tr("unknown_columns", request) }}: {{ unknown|join(", ") }}</p>{% endif %}
+<table><tr><th>行</th><th>状態</th><th>報告者</th><th>種類</th><th>日付</th><th>題目</th><th>メッセージ</th><th>会議・雑誌を選ぶ</th></tr>
+{% for r in rows %}<tr><td>{{ r.row_number }}</td><td>{{ r.status }}</td><td>{{ r.member_name }}</td><td>{{ r.category }}</td><td>{{ r.event_date }}</td><td>{{ r.title }}</td><td>{{ r.message }}</td>
+<td>{% if r.status == "needs_venue" %}<form method="post" action="/admin/import/{{ batch_id }}/venue">
+  <input type="hidden" name="row_number" value="{{ r.row_number }}">
+  <select name="code" aria-label="会議・雑誌" required><option value="">選んでください</option>
+  {% for w in venue_words %}{% if (w.kind == "journal") == (r.category == "A") %}<option value="{{ w.word }}">{{ w.name }}（{{ w.word }}）</option>{% endif %}{% endfor %}
+  <option value="{{ no_code }}">一覧にない（結び付けない）</option></select>
+  <button type="submit">選ぶ</button></form>{% endif %}</td></tr>{% endfor %}
+</table>
+{% if rows|selectattr('status', 'equalto', 'needs_venue')|list %}<p class="warnings">会議・雑誌が一覧と合わない行は、右の欄で選ぶと取り込めます（選ばないと取り込まれません）。足りない学会は、先に<a href="/admin/choices?list=domestic_conferences">プルダウンの一覧</a>に足してください。</p>{% endif %}
+{% if can_confirm %}<form method="post" action="/admin/import/{{ batch_id }}/confirm"><button type="submit" class="primary">{{ tr("confirm_import", request) }}</button></form>{% endif %}
+{% endif %}
+{% endblock %}

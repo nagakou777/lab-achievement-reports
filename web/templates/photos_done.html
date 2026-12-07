@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ tr("photos_saved", request) }}</h1>
+<p>{{ tr("photos_saved_where", request, event=event.start_date ~ " " ~ event.name, folder=tr("publish_folder_ok" if publish else "publish_folder_ng", request), n=saved|length) }}</p>
+<p class="linkbox"><code>{{ folder_unc }}</code></p>
+{% if failed %}<div class="errors"><p>{{ tr("not_saved_items", request) }}</p><ul>{% for e in failed %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>{% endif %}
+<p><a href="/photos/events/{{ event.id }}">{{ tr("see_event_photos", request) }}</a>　<a href="/photos?event={{ event.id }}">{{ tr("upload_more_same_event", request) }}</a>　<a href="/photos">{{ tr("upload_other_event", request) }}</a></p>
+{% endblock %}

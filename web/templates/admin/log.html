@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("log_title", request) }}{% endblock %}
+{% block guide %}trouble{% endblock %}
+{% block admin %}
+<h1>{{ tr("log_title", request) }}</h1>
+<table>
+  <tr><th>日時</th><th>誰が</th><th>何を</th><th>内容</th></tr>
+  {% for r in rows %}<tr><td>{{ r.at }}</td><td>{{ r.who }}</td><td>{{ r.action }}</td><td>{{ r.detail }}</td></tr>
+  {% else %}<tr><td colspan="4">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+{% endblock %}

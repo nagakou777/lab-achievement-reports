@@ -1,0 +1,59 @@
+{% from "_naming_rules.html" import rules, words as word_list, help as naming_help %}
+<!doctype html>
+<html lang="{{ 'en' if en else 'ja' }}">
+<head>
+<meta charset="utf-8">
+{# 配布用のファイル名の規則のPDF（/readme/naming.pdf）。中身は _naming_rules.html（画面と同じ）。見た目だけをここで決める。A4・2ページに収める #}
+<style>
+  @page { size: A4; margin: 15mm 14mm 13mm;
+    @top-left { content: "{{ header_left }}"; font-family: "IPAexGothic", sans-serif; font-size: 8pt; color: #333; vertical-align: bottom; padding-bottom: 1mm; }
+    @top-right { content: "{{ edition }}"; font-family: "IPAexGothic", sans-serif; font-size: 8pt; color: #0017c1; font-weight: bold; vertical-align: bottom; padding-bottom: 1mm; }
+    @bottom-left { content: "{{ footer }}"; font-family: "IPAexGothic", sans-serif; font-size: 6.5pt; color: #888; width: 150mm; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-family: "IPAexGothic", sans-serif; font-size: 8pt; color: #333; } }
+  body { font-family: "IPAexGothic", sans-serif; font-size: 8.8pt; line-height: 1.45; color: #1a1a1a; }
+  h1 { font-size: 17pt; margin: 0 0 1.5mm; color: #0017c1; font-weight: bold; }
+  hr.title { border: 0; border-top: 0.8pt solid #0017c1; margin: 0 0 3mm; }
+  .lead { border: 0.8pt solid #0017c1; background: #eef0fc; border-radius: 1.2mm; padding: 1.6mm 2.5mm; margin: 0 0 2.5mm; }
+  h2 { font-size: 9.6pt; color: #0017c1; margin: 2.6mm 0 1mm; }
+  h2::before { content: "■ "; }
+  .pattern { text-align: center; margin: 1.5mm 0 2mm; }
+  .pattern code { font-size: {{ "11pt" if en else "14pt" }}; font-weight: bold; white-space: nowrap; }
+  strong { font-weight: normal; color: #0017c1; }   /* 日本語の太字のフォントが無いので、強調は色で（tex 版の太字の所） */
+  .pattern small { font-size: 8.5pt; margin-left: 2mm; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 1.2mm; }
+  th, td { border-top: 0.5pt solid #999; border-bottom: 0.5pt solid #999; padding: 0.7mm 1.6mm; text-align: left; vertical-align: top; }
+  thead th { border-top: 1pt solid #1a1a1a; border-bottom: 0.8pt solid #1a1a1a; font-weight: bold; background: none; }
+  tbody tr:last-child td { border-bottom: 1pt solid #1a1a1a; }
+  td:first-child { white-space: nowrap; }
+  table.rules td:first-child { width: 27mm; }
+  td code { white-space: nowrap; }
+  table.examples td:first-child { white-space: normal; width: {{ "30mm" if en else "28mm" }}; }
+  table.examples { font-size: 8.3pt; }
+  table.examples code { font-size: 7.6pt; }
+  table.rules ul { margin: 0.4mm 0 0; padding-left: 4.5mm; }
+  table.rules li { margin: 0; }
+  tr.group th { color: #0017c1; border-top: 1pt solid #0017c1; padding-top: 1.4mm; font-weight: bold; }
+  table.words td:first-child { white-space: normal; }
+  table.words td:last-child { width: 38mm; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 8pt; }
+  .exceptions { border: 0.6pt solid #999; border-radius: 1.2mm; background: #f3f3f3; margin: 1.5mm 0 2mm; overflow: hidden; }
+  .exceptions .box-title { background: #999; color: #fff; font-weight: bold; font-size: 8pt; margin: 0; padding: 0.5mm 2.5mm; }
+  .exceptions ul { margin: 1mm 0 1.2mm; padding-left: 7mm; padding-right: 2mm; }
+  ul { margin: 0.5mm 0 1mm; padding-left: 5mm; }
+  li { margin: 0 0 0.5mm; }
+  p { margin: 0 0 1.2mm; }
+  .page2 { page-break-before: always; }
+</style>
+</head>
+<body>
+<h1>{{ "File naming rules" if en else "ファイル名規則" }}</h1>
+<hr class="title">
+<p class="lead">{{ "How files are named in the lab. One rule for progress reports and for everything else (conference papers and slides, thesis manuscripts and talks, trip reports). The system accepts files named by these rules. The latest rules and list are in the system (User guide → File naming rules)." if en else "研究室のファイル名の付け方です。進捗資料にも、学会発表・卒論修論の原稿と発表資料・出張報告など進捗資料以外にも、同じ規則を使います。業績報告システムは、この規則のファイル名の資料を受け付けます。最新の規則と一覧は、システムの「使い方」の「ファイル名のルール」にあります。" }}</p>
+{{ rules(en) }}
+<section class="page2">
+<h2>{{ "Category A words for conferences and journals" if en else "学会・研究会・論文誌の区分A" }}</h2>
+{{ word_list(words, en, venue_label) }}
+{{ naming_help(en) }}
+</section>
+</body>
+</html>

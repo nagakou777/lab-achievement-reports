@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% from "_field.html" import field with context %}
+{% block title %}{{ tr("edit_report" if report else "report", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("edit_report" if report else "report", request) }} {{ state("edit", tr("state_edit", request)) if report else state("new", tr("state_new", request)) }}</h1>
+<p class="note">{{ tr("form_help_link", request) }}：<a href="/readme/fields" target="_blank" rel="noopener">{{ tr("readme_fields_title", request) }}</a></p>
+{% if reupload %}<div class="warnings"><p>{{ tr("file_not_sent", request) }}</p></div>{% endif %}
+{% if warnings %}<div class="warnings"><p>{{ tr("review_points", request) }}</p></div>{% endif %}
+{% if errors %}
+<div class="errors"><p>{{ tr("could_not_submit", request) }}</p><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" id="report-form" data-trip-end-after="{{ trip_end_after }}" data-once{% if report %} data-target="report:{{ report.id }}"{% endif %}
+      data-trip-asked="{{ trip_asked|join(',') }}"
+      data-current-trip="{{ current_trip_id }}" data-trip-only="{{ trip_only_code }}" data-trip-choice="{{ values.get('trip_choice', '') }}">
+  <input type="hidden" name="form_token" value="{{ values.get('form_token') or new_form_token() }}">
+  {% if report %}<input type="hidden" name="loaded_updated_at" value="{{ values.get('loaded_updated_at') or report.updated_at }}">{% endif %}
+
+  <fieldset class="section">
+    <legend>{{ tr("basic_info", request) }}</legend>
+    <div class="field">
+      <label class="label" for="member_name">{{ tr("name", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+      {% if members %}
+      <select id="member_name" name="member_name" required>
+        <option value="">{{ tr("choose", request) }}</option>
+        {% for m in members %}<option value="{{ m.name }}" {% if values.get('member_name') == m.name %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+      <span class="hint">{{ tr("name_missing_hint", request) }}<a href="/members">{{ tr("member_list", request) }}</a>{{ tr("name_missing_hint_end", request) }}</span>
+      {% else %}
+      <input id="member_name" type="text" name="member_name" value="{{ values.get('member_name', '') }}" required>
+      <span class="hint"><a href="/members">{{ tr("member_list", request) }}</a>{{ tr("no_members_hint", request) }}</span>
+      {% endif %}
+    </div>
+    <div class="field">
+      <span class="label">{{ tr("report_category", request) }} <span class="req">{{ tr("required", request) }}</span></span>
+      <div class="radios column">
+      {% for code, name in categories %}
+        {% if code == "I" and not report %}{# 発表の無い出張の入口（前と同じF・Iの間）。保存先は出張（業績にはならない） #}
+        <label><input type="radio" name="category" value="{{ trip_only_code }}" {% if values.get('category') == trip_only_code %}checked{% endif %} required> {{ chip(trip_only_code) }} <span class="chip-note">{{ tr("trip_only_name", request) }}</span></label>
+        {% endif %}
+        <label><input type="radio" name="category" value="{{ code }}" {% if values.get('category') == code %}checked{% endif %} required> {{ chip(code) }} {% set name = category_label(code, request) %}{% set open = "（" if "（" in name else " (" %}<span class="chip-note">{{ name.split(open)[0] }}{% if open in name %}<small>{{ open }}{{ name.split(open, 1)[1] }}</small>{% endif %}</span></label>
+      {% endfor %}
+      </div>
+    </div>
+  </fieldset>
+
+  {% for code, name in categories %}
+  <fieldset class="section" data-cat="{{ code }}" hidden disabled>
+    <legend>{{ code }}：{{ category_label(code, request) }}</legend>
+    {% if code in doi_cats %}
+    {# DOIからの書誌の自動入力（doi.py・static/report.js）。この欄は送らない。入れたDOIは下の「DOI」の欄にも写す #}
+    <div class="field doi-box" data-doi-box data-filled="{{ tr('doi_filled', request, keys='{keys}') }}" data-kept="{{ tr('doi_kept', request, keys='{keys}') }}"
+         data-authors="{{ tr('doi_authors', request, n='{n}', m='{m}') }}" data-nothing="{{ tr('doi_nothing', request) }}" data-filling="{{ tr('doi_filling', request) }}">
+      <label class="label" for="doi_{{ code }}">{{ tr("doi_fill_label", request) }}</label>
+      <span class="hint">{{ tr("doi_fill_note", request) }}</span>
+      <input id="doi_{{ code }}" type="text" data-doi-input value="{{ values.get('doi', '') if values.get('category') == code else '' }}" placeholder="10.1109/...">
+      <button type="button" class="secondary" data-doi-fill>{{ tr("doi_fill_button", request) }}</button>
+      <p class="hint" data-doi-result aria-live="polite"></p>
+    </div>
+    {% endif %}
+    {% if code == "E" and award_source %}<p class="notice">{{ tr("award_prefilled", request, title=award_source.title or tr("no_title", request)) }} <a href="/reports/{{ award_source.id }}" target="_blank" rel="noopener">#{{ award_source.id }}</a></p>{% endif %}
+    {% for f in fields_by_cat[code] %}
+      {% if f.ja_paper and not (loop.previtem and loop.previtem.ja_paper) %}
+      <div class="en-group" data-ja-paper hidden>
+        <p class="en-group-title"><span class="badge">{{ tr("en_group_badge", request) }}</span>{{ tr("en_group_title", request) }}</p>
+        <p class="hint">{{ tr("en_group_note", request) }}</p>
+      {% endif %}
+      {{ field(f, values, choices, attachments, f.required, code) }}
+      {% if f.ja_paper and not (loop.nextitem and loop.nextitem.ja_paper) %}</div>{% endif %}
+    {% endfor %}
+    {% if code in cited %}
+    {# 研究室誌・HPに載る引用文。全部入れた後に確かめる程度のものなので、種類の欄のいちばん下に目立たせずに置く。入力に合わせて作り直す（report.js → POST /report/cite）。手で直す欄もここに置く #}
+    <div class="cite-box" data-cite-box>
+      <p class="cite-box-title">{{ tr("cite_box_title", request) }}</p>
+      <p class="hint">{{ tr("cite_box_note", request) }}</p>
+      <p class="paper cite-live" data-cite-live data-empty="{{ tr('cite_box_empty', request) }}">{{ auto_cite or tr("cite_box_empty", request) }}</p>
+      <div data-cite-en-wrap hidden><p class="hint">{{ tr("cite_en_label", request) }}</p><p class="paper cite-live" data-cite-en></p></div>
+      <details class="cite-override"{% if values.get("citation_override") %} open{% endif %}>
+        <summary>{{ tr("cite_override_toggle", request) }}</summary>
+        <button type="button" data-copy-cite>{{ tr("copy_auto_cite", request) }}</button>
+        {{ field(citation_field, values, choices, attachments, False) }}
+        <p class="hint override-used" data-override-used hidden>{{ tr("cite_override_used", request) }}</p>
+      </details>
+    </div>
+    {% endif %}
+  </fieldset>
+  {% endfor %}
+
+  {% if not report %}
+  <fieldset class="section" data-cat="{{ trip_only_code }}" hidden disabled>
+    <legend>{{ tr("trip_only_name", request) }}</legend>
+    <p class="hint">{{ tr("trip_only_note", request) }}</p>
+    {% for f in trip_only_fields %}
+      {{ field(f, values, choices, attachments, f.required, trip_only_code) }}
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+
+  <fieldset class="section" id="trip-switch" hidden disabled>
+    <legend>{{ tr("trip_section", request) }}</legend>
+    <div class="field">
+      <span class="label">{{ tr("trip_question", request) }} <span class="req">{{ tr("required", request) }}</span></span>
+      <div class="radios">
+        <label><input type="radio" name="went_on_trip" value="yes" {% if values.get('went_on_trip') == 'yes' %}checked{% endif %} required> {{ tr("yes_trip", request) }}</label>
+        <label><input type="radio" name="went_on_trip" value="no" {% if values.get('went_on_trip') == 'no' %}checked{% endif %} required> {{ tr("no_trip", request) }}</label>
+      </div>
+      <span class="hint">{{ tr("trip_later", request) }}</span>
+    </div>
+    {# 同じ人の、発表日に重なる出張があれば「この出張に加える」を出す（static/report.js が作る） #}
+    <div class="field" id="trip-choice" hidden>
+      <span class="label">{{ tr("trip_choice", request) }}</span>
+      <div class="radios column" id="trip-choice-options"></div>
+      <span class="hint">{{ tr("trip_choice_note", request) }}</span>
+    </div>
+  </fieldset>
+
+  <fieldset class="section" id="trip" hidden disabled>
+    <legend>{{ tr("trip_report", request) }}</legend>
+    {% for f in trip_fields %}
+      {{ field(f, values, choices, attachments, f.required) }}
+    {% endfor %}
+    <p class="hint">{{ tr("trip_files_later", request) }}</p>
+  </fieldset>
+
+  {# 受賞：論文・発表（A・B・C・F）のフォームの中で、出張と同じ形で聞く。保存すると受賞（E）の記録を作り、この報告につなぐ #}
+  <fieldset class="section" id="award" data-award-cats="{{ award_cats|join(',') }}" hidden disabled>
+    <legend>{{ tr("award_section", request) }}</legend>
+    {% if awards_linked|length > 1 %}
+    <p class="hint">{{ tr("award_many", request) }}{% for a in awards_linked %} <a href="/reports/{{ a.id }}/edit">{{ a.title or tr("no_title", request) }}</a>{% endfor %}</p>
+    {% else %}
+    <div class="field">
+      <span class="label">{{ tr("award_question", request) }}</span>
+      <div class="radios">
+        <label><input type="radio" name="got_award" value="yes" {% if values.get('got_award') == 'yes' %}checked{% endif %}> {{ tr("yes_award", request) }}</label>
+        <label><input type="radio" name="got_award" value="no" {% if values.get('got_award') != 'yes' %}checked{% endif %}> {{ tr("no_award", request) }}</label>
+      </div>
+      <span class="hint">{{ tr("award_later", request) }}</span>
+    </div>
+    <div id="award-body">
+      {% if values.get("award_who_custom") == "1" %}<input type="hidden" name="award_who_custom" value="1"><p class="hint">{{ tr("award_who_custom", request) }}</p>{% endif %}
+      {% for f in award_inline_fields %}
+        {{ field(f, values, choices, attachments, f.required and not (f.key == "award_who" and values.get("award_who_custom") == "1")) }}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </fieldset>
+
+  <fieldset class="section" id="common-end" hidden disabled>
+    <legend>{{ tr("last", request) }}</legend>
+    {% for f in common_end_fields %}
+      {{ field(f, values, choices, attachments, f.required) }}
+    {% endfor %}
+  </fieldset>
+
+  <div id="precheck-box" aria-live="polite" data-title-errors="{{ tr('could_not_submit', request) }}" data-title-warnings="{{ tr('review_warning', request) }}" data-confirmed="{{ tr('confirmed', request) }}" data-press-again="{{ tr('precheck_press_again', request) }}"></div>
+  {% if warnings %}
+  <div class="warnings">
+    <p>{{ tr("review_warning", request) }}</p>
+    <ul>{% for w in warnings %}<li>{{ loc(w, request) }}</li>{% endfor %}</ul>
+    <label><input type="checkbox" name="confirm_warnings" value="{{ warnings_key }}" required> {{ tr("confirmed", request) }}</label>
+  </div>
+  {% endif %}
+  <button type="submit" class="primary">{{ tr("save_edited" if report else "submit", request) }}</button>
+</form>
+<datalist id="aff-choices">{% for a in aff_choices %}<option value="{{ a }}">{% endfor %}</datalist>
+<script id="author-members" type="application/json">{{ author_members|tojson }}</script>
+<script id="home-affiliations" type="application/json">{{ home_keys()|tojson }}</script>
+<script id="trip-candidates" type="application/json">{{ trip_candidates|tojson }}</script>
+<script src="{{ asset("report.js") }}"></script>
+<script src="{{ asset("precheck.js") }}"></script>
+{% endblock %}

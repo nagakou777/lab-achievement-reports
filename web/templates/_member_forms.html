@@ -1,0 +1,50 @@
+{# メンバー表の入力欄（一覧の「メンバーを足す」と、直す画面 member_edit.html で使う）。使うとき：{% import "_member_forms.html" as mf with context %} #}
+{% macro select(name, options, current, blank="") %}
+  <select name="{{ name }}">
+    {% if blank %}<option value="" {% if not current %}selected{% endif %}>{{ blank }}</option>{% endif %}
+    {% if current and current not in options %}<option value="{{ current }}" selected>{{ current }}（{{ tr("not_in_list", request) }}）</option>{% endif %}
+    {% for o in options %}<option value="{{ o }}" {% if o == current %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+{% macro basic_form(m) %}
+<form method="post" action="/members" class="member-edit">
+  {% if m %}<input type="hidden" name="id" value="{{ m.id }}">{% endif %}
+  <label>{{ tr("name", request) }}<input type="text" name="name" value="{{ m.name if m else '' }}" required placeholder="{{ tr("eg_name_ja", request) }}"></label>
+  <label>{{ tr("english_name", request) }}<input type="text" name="name_en" value="{{ m.name_en if m else '' }}" placeholder="{{ tr("eg_name_en", request) }}"></label>
+  <label>{{ tr("research_field", request) }}<input type="text" name="research_fields" value="{{ m.research_fields if m else '' }}"></label>
+  <label>{{ tr("joined_year", request) }}<input type="text" name="joined_year" value="{{ m.joined_year if m else '' }}" placeholder="{{ tr("eg_fy", request, y=2025) }}"></label>
+  <label>{{ tr("graduation_year", request) }}<input type="text" name="graduation_year" value="{{ m.graduation_year if m else '' }}" placeholder="{{ tr("eg_fy", request, y=2026) }}"></label>
+  {% if not m %}
+  <fieldset>
+    <legend>{{ tr("first_term", request) }}</legend>
+    <label>{{ tr("term_start", request) }}<input type="date" name="start_date" value="{{ today }}" required></label>
+    <label>{{ tr("position_grade", request) }}{{ select("position", positions, "") }}</label>
+    <label>{{ tr("team", request) }}{{ select("team", teams, "", blank=tr("team_undefined", request)) }}</label>
+  </fieldset>
+  {% endif %}
+  <button type="submit">{% if m %}{{ tr("save_basic", request) }}{% else %}{{ tr("add", request) }}{% endif %}</button>
+</form>
+{% endmacro %}
+{% macro term_form(m) %}
+<form method="post" action="/members/{{ m.id }}/terms" class="member-edit term-form"
+      data-msg="{{ tr('term_confirm', request, name=m.name) }}"
+      onsubmit="return confirm(this.dataset.msg.replace('{date}', this.start_date.value).replace('{term}', [this.position.value, this.team.value].filter(Boolean).join('・') + '／' + this.status.value))">
+  <p class="hint">{{ tr("term_form_note", request) }}</p>
+  <label>{{ tr("term_start", request) }}<input type="date" name="start_date" value="{{ today }}" required></label>
+  <label>{{ tr("position_grade", request) }}{{ select("position", positions, m.position or "") }}</label>
+  <label>{{ tr("team", request) }}{{ select("team", teams, m.team or "", blank=tr("team_undefined", request)) }}</label>
+  <label>{{ tr("enrollment", request) }}{{ select("status", statuses, m.status or active_status) }}</label>
+  <button type="submit" class="secondary">{{ tr("term_change", request) }}</button>
+</form>
+{% endmacro %}
+{% macro history(m) %}
+<table class="terms">
+  <tr><th>{{ tr("term_start", request) }}</th><th>{{ tr("term", request) }}</th><th></th></tr>
+  {% for t in terms[m.id] %}
+  <tr><td>{{ t.start_date }}</td><td>{{ t.position }}{% if t.team %}・{{ t.team }}{% endif %}／{{ t.status }}</td>
+    <td>{% if terms[m.id]|length > 1 %}<form method="post" action="/members/{{ m.id }}/terms/{{ t.id }}/delete" class="inline"
+          data-msg="{{ tr('term_undo_confirm', request, name=m.name, date=t.start_date) }}" onsubmit="return confirm(this.dataset.msg)">
+          <button type="submit" class="danger small">{{ tr("undo", request) }}</button></form>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endmacro %}

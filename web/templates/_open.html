@@ -1,0 +1,16 @@
+{# 提出したファイルを開くボタン（files.py の TYPES にある種類だけ。ほかのファイルはNASのパスのコピーで開く）。使うとき：{% from "_open.html" import open_file, file_list with context %} #}
+{# f は files.links_for の1件か、view・app・download を持つ dict。空の道のボタンは出さない。白ボタン（画面のルール 2.） #}
+{% macro open_file(f) -%}
+<span class="open-buttons">{% if f.view %}<a class="button secondary small" href="{{ f.view }}" target="_blank" rel="noopener">{{ tr("open_pdf", request) }}</a>{% endif %}
+{%- if f.app %}<a class="button secondary small" href="{{ f.app }}">{{ tr("open_in_app", request) }}</a>{% endif %}
+{%- if f.download %}<a class="button secondary small" href="{{ f.download }}" download>{{ tr("download_file", request) }}</a>{% endif %}</span>
+{%- endmacro %}
+{# NASに置いた名前を出す。送ったときの名前と違えば（同じ名前がもうあって _2 を付けた・使えない文字を直した）元の名前を添える #}
+{% macro placed_name(name, original) -%}
+{{ name }}{% if original and original != name %}<span class="hint">{{ tr("renamed_from", request, name=original) }}</span>{% endif %}
+{%- endmacro %}
+{% macro file_list(items) -%}
+{% if items %}<ul class="open-files">{% for f in items %}<li><span class="open-name">{{ placed_name(f.name, f.original_name) }}</span>{{ open_file(f) }}</li>{% endfor %}</ul>
+{% if items|selectattr("app")|list %}{{ app_note() }}{% endif %}{% endif %}
+{%- endmacro %}
+{% macro app_note() -%}<p class="hint">{{ tr("open_in_app_note", request) }}</p>{%- endmacro %}

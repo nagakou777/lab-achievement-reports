@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% from "_remind.html" import no_remind with context %}
+{% from "_open.html" import open_file, app_note with context %}
+{% block title %}{{ tr("trip_report_of", request, place=t.d.trip_place) }}{% endblock %}
+{% block content %}
+<p><a href="/trips">← {{ tr("trip_list", request) }}</a></p>
+<h1>{{ tr("trip_report_of", request, place=t.d.trip_place) }}</h1>
+<p>{% if member_id %}<a href="/members/{{ member_id }}">{{ t.member_name }}</a>{% else %}{{ t.member_name }}{% endif %}／{{ t.start }}{% if t.end and t.end != t.start %}〜{{ t.end }}{% endif %}／{{ tr("submitted_at", request) }} {{ t.created_at.replace("T", " ") }}・{{ tr("updated_at", request) }} {{ t.updated_at.replace("T", " ") }}</p>
+{% if request.query_params.get("saved") %}<p class="notice">{{ tr("saved", request) }}</p>{% endif %}
+{% if t.cancelled %}
+<div class="warnings"><p>{{ tr("trip_cancelled_note", request) }}</p>
+<form method="post" action="/trips/{{ t.id }}/cancel"><input type="hidden" name="undo" value="1"><button type="submit" class="secondary">{{ tr("undo_cancel", request) }}</button></form></div>
+{% else %}
+<p class="actions-row"><a class="button secondary" href="/trips/{{ t.id }}/edit">{{ tr("edit_trip_place_dates", request) }}</a></p>
+{% endif %}
+
+{% if not t.cancelled %}
+<h2>{{ tr("trip_report_files", request) }}</h2>
+{% if request.query_params.get("uploaded") %}<p class="notice">{{ tr("files_submitted_n", request, n=uploaded) }}</p>{% endif %}
+{% if msg %}<div class="errors"><p>{{ msg }}</p></div>{% endif %}
+{% if folder and folder.error %}<div class="errors"><p>{{ tr("nas_unreadable_colon", request) }}{{ folder.error }}</p></div>
+{% elif folder and folder.missing %}<div class="errors"><p>{{ tr("trip_folder_missing", request, unc=folder.unc) }}<a href="/trips/{{ t.id }}/relink">{{ tr("choose_current_location", request) }}</a>{{ tr("relink_end", request) }}</p></div>
+{% elif folder and folder.submitted %}<p>{{ tr("trip_submitted_files", request, n=folder.files|length) }}<code>{{ folder.unc }}</code></p>
+{% set opened = file_links("trip", t.id, None, request) %}
+<ul class="open-files">{% for g in version_groups(folder.files) %}{% set f = g.latest %}<li><span class="open-name">{{ f }}</span>{% for o in opened if o.name == f.split("/")[-1] %}{% if loop.first %}{{ open_file(o) }}{% endif %}{% endfor %}
+  {% if g.older %}<details class="older"><summary>{{ tr("older_versions", request, n=g.older|length) }}</summary><ul>{% for old in g.older %}<li><span class="open-name">{{ old }}</span>{% for o in opened if o.name == old.split("/")[-1] %}{% if loop.first %}{{ open_file(o) }}{% endif %}{% endfor %}</li>{% endfor %}</ul></details>{% endif %}</li>{% endfor %}</ul>
+{% if opened|selectattr("app")|list %}{{ app_note() }}{% endif %}
+{% else %}<div class="notice"><p>{{ tr("trip_not_submitted", request) }}{% if remind_from %}{{ tr("trip_remind_from", request, date=remind_from) }}{% endif %}</p></div>{% endif %}
+{% if can_upload %}
+<form method="post" action="/trips/{{ t.id }}/files" enctype="multipart/form-data">
+  <p><input type="file" name="files" multiple required data-name-check="trip" data-target="trip:{{ t.id }}" data-member-name="{{ t.member_name }}" data-words="{{ name_words }}"></p>
+  <p><button type="submit" class="primary">{{ tr("submit_trip_files", request) }}</button>
+  <a class="button secondary" href="{{ documents_link }}">{{ tr("get_template", request) }}</a></p>
+  <p class="hint">{{ tr("trip_file_hint", request) }} <code>2026_Taro-Tanaka_{{ example_word() }}_report(0).docx</code>（<a href="/readme/naming/wizard">{{ tr("home_naming_action", request) }}</a>）</p>
+</form>
+{% else %}<p class="hint">{{ tr("no_storage_yet", request) }}</p>{% endif %}
+{{ no_remind("trips", t.id, t.no_remind, remind_from) }}
+{% endif %}
+
+<h2>{{ tr("presentations", request) }}</h2>
+{% if t.reports %}
+<ul>{% for r in t.reports %}<li><a href="/reports/{{ r.id }}">{{ r.title or tr("no_title", request) }}</a> {{ chip(r.category) }} <span class="hint inline">{{ r.event_date }}</span></li>{% endfor %}</ul>
+<p class="hint">{{ tr("trip_reports_hint", request) }}</p>
+{% else %}<p>{{ tr("no_talk_trip", request) }}</p>{% endif %}
+
+<table>
+  {% for f in shown %}
+  <tr><th>{{ field_label(f, request) }}</th><td class="pre">{{ t.d.get(f.key, "") }}</td></tr>
+  {% endfor %}
+</table>
+
+{% if not t.cancelled %}
+<form method="post" action="/trips/{{ t.id }}/cancel" data-msg="{{ tr("cancel_trip_confirm", request) }}" onsubmit="return confirm(this.dataset.msg)">
+  <button type="submit" class="secondary">{{ tr("mark_cancelled", request) }}</button>
+  <span class="hint">{{ tr("mark_cancelled_hint", request) }}</span>
+</form>
+{% endif %}
+<p class="note"><a href="/trips/{{ t.id }}/history">{{ tr("revision_history", request) }}{% if revisions %}（{{ revisions }}）{% endif %}</a></p>
+{% endblock %}

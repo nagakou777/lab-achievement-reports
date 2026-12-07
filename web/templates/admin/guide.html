@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("admin_guide", request) }}{% endblock %}
+{% block admin %}
+<h1>{{ tr("admin_guide", request) }}</h1>
+<p class="lead">やりたいことを選ぶと、手順と使う画面が出ます。詳しい説明は<a href="/admin/docs/管理者の運用">仕様の文書の「管理者の運用」</a>。</p>
+<div class="cards">
+  {% for key, t in topics.items() %}
+  <a class="card" href="/admin/guide/{{ key }}"><h3>{{ t[0] }}</h3><p>{{ t[1] }}</p></a>
+  {% endfor %}
+</div>
+{% endblock %}

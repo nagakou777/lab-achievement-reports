@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("teams_reminders", request) }}{% endblock %}
+{% block guide %}notify{% endblock %}
+{% block admin %}
+<h1>{{ tr("teams_reminders", request) }}</h1>
+<nav class="tabs"><a href="/admin/notifications" aria-current="page">{{ tr("reminder_targets", request) }}</a><a href="/admin/notifications/history">{{ tr("notification_history", request) }}</a></nav>
+{% if not teams %}<p class="warn">TEAMS_WEBHOOK_URL が .env に無いので、今は何も送りません。</p>{% endif %}
+<p class="lead">リマインドは、週1回（月曜の朝9時台）に1通にまとめて送ります。直されるまで毎週載ります。載せるものが無い週は送りません。</p>
+<p class="hint">載るもの：進捗資料が7日以上出ていない人（下で選んだ人）／進捗資料の元データがまだ／出張報告の本文がまだ（帰着日の3日後から）／業績のページ未記入（論文誌は発行月から、国際会議は発表日の1か月後から）。修了・転出した人、取り込んだ過去の業績、各画面で「リマインドに載せない」にしたものは載りません。</p>
+<h2>今送ると載るもの</h2>
+{% if weekly %}<div class="paper">{% for title, rows in weekly %}<p><b>■ {{ title }}</b></p><ul>{% for row in rows %}<li>{{ row|safe }}</li>{% endfor %}</ul>{% endfor %}</div>
+{% else %}<p class="empty">今はありません。</p>{% endif %}
+<h2>進捗資料の対象者</h2>
+<form method="post" action="/admin/notifications/targets">
+  <div class="scroll">
+    <table class="notification-targets">
+      <thead><tr><th scope="col">対象者</th><th scope="col">進捗資料</th></tr></thead>
+      <tbody>
+      {% for m in members %}
+      <tr>
+        <th scope="row">{{ m.name }}<span class="hint">{{ m.position }}</span></th>
+        <td><label class="check-cell"><input type="checkbox" name="target_progress" value="{{ m.id }}"
+          {% if (m.id, "progress") in notification_targets %}checked{% endif %}> 対象にする</label></td>
+      </tr>
+      {% else %}<tr><td colspan="2">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <button type="submit" class="primary">リマインド対象を保存</button>
+</form>
+{% endblock %}

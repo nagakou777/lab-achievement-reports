@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{# 管理画面の各画面：上に「管理画面 > この画面」と、この画面の使い方へのリンクだけを出す。
+   項目の一覧は管理画面のトップ（カード）にまとめる。
+   子の画面は block page（画面の名前）、block guide（使い方の項目。admin_guide.TOPICS のキー）、block admin を書く。 #}
+{% block title %}{% if self.page() %}{{ self.page()|striptags }}｜{% endif %}{{ tr("admin", request) }}{% endblock %}
+{% block content %}
+<nav class="admin-bar" aria-label="{{ tr('admin', request) }}">
+  <p class="breadcrumbs">{% if self.page() %}<a href="/admin">{{ tr("admin", request) }}</a> &gt; {% block page %}{% endblock %}{% endif %}</p>
+  <a class="button secondary small" href="/admin/guide{% if self.guide() %}/{{ self.guide() }}{% endif %}">{{ tr("admin_guide", request) }}</a>
+</nav>
+{% block admin %}{% endblock %}
+{% endblock %}
+{% block guide %}{% endblock %}

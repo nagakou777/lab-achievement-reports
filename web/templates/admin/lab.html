@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% block page %}研究室の設定{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<h1>研究室の設定</h1>
+<p class="lead">研究室ごとに違う値です。保存すると、すぐに画面・引用文・新しく作るフォルダの名前に使われます（再起動は要りません）。最初の値は、DBを作ったときの <code>lab.json</code> から入りました。今の正はここです（<code>lab.json</code> を直してもここは変わりません）。</p>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+{% if errors %}<div class="errors"><p>保存しませんでした。</p><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/admin/lab" class="section">
+  <h2>名前</h2>
+  <p class="muted">大学の名前は、業績の著者で「所属が空欄の人」の所属として使います（その人には所属の注記を付けません）。研究室誌は、年度ごとに発表・受賞・写真をまとめる冊子で、「{{ newsletter_name() }}用の一覧」などの画面の名前に使います。</p>
+  <table class="list">
+    {% for key, label in fields %}
+    <tr><th><label for="{{ key }}">{{ label }}</label></th>
+      <td><input type="text" id="{{ key }}" name="{{ key }}" value="{{ values[key] }}" required style="width:100%"></td></tr>
+    {% endfor %}
+  </table>
+  <h2>フォルダ名の略し方</h2>
+  <p class="muted">業績のフォルダ名に会議名を短くして入れるときの決まりです。会議名に左の語が入っていれば、右の短い名前を使います（上の行から順に見る）。会議名の最後に「(ISAP)」のような略称があれば、そちらが先です。行を消すときは両方を空にします。変えても、すでにあるフォルダの名前は変わりません。</p>
+  <table class="list">
+    <thead><tr><th>会議名に含まれる語</th><th>短い名前</th></tr></thead>
+    <tbody>
+    {% for k, v in shorts + [("", ""), ("", ""), ("", "")] %}
+    <tr>
+      <td><input type="text" name="short_keys" value="{{ k }}" aria-label="会議名に含まれる語" style="width:100%"></td>
+      <td><input type="text" name="short_values" value="{{ v }}" aria-label="短い名前" style="width:100%"></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <h2>職位・学年ごとの決まり</h2>
+  <p class="muted">職位・学年の一覧（「プルダウンの一覧」で直す）の行ごとに、システムの動きを決めます。一覧の名前を変えた行は、ここも合わせて直してください。</p>
+  <ul class="muted">
+    <li>進捗資料：進捗資料の提出者の候補と「上げていない人」に出す。</li>
+    <li>論文：人のフォルダに、その論文のフォルダを作る。Zipで論文を入れたときに、学年と合うかを確かめる。</li>
+    <li>次の年度・修了・確かめる：年度更新の画面の案。</li>
+  </ul>
+  <input type="hidden" name="rules_shown" value="1">
+  <table class="list">
+    <thead><tr><th>職位・学年</th><th>進捗資料を出す</th><th>論文</th><th>次の年度</th><th>年度末で修了・卒業</th><th>年度更新で確かめる</th></tr></thead>
+    <tbody>
+    {% for p in positions %}{% set r = rules.get(p, {}) %}{% set i = loop.index0 %}
+    <tr>
+      <th>{{ p }}</th>
+      <td><input type="checkbox" name="rule_progress_{{ i }}" value="1" aria-label="{{ p }}：進捗資料を出す" {% if r.progress %}checked{% endif %}></td>
+      <td><select name="rule_thesis_{{ i }}" aria-label="{{ p }}：論文">{% for k, label in thesis_labels.items() %}<option value="{{ k }}" {% if r.thesis == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></td>
+      <td><select name="rule_next_{{ i }}" aria-label="{{ p }}：次の年度"><option value="">（そのまま）</option>{% for q in positions %}<option value="{{ q }}" {% if r.next == q %}selected{% endif %}>{{ q }}</option>{% endfor %}</select></td>
+      <td><input type="checkbox" name="rule_finish_{{ i }}" value="1" aria-label="{{ p }}：年度末で修了・卒業" {% if r.finish %}checked{% endif %}></td>
+      <td><input type="checkbox" name="rule_ask_{{ i }}" value="1" aria-label="{{ p }}：年度更新で確かめる" {% if r.ask %}checked{% endif %}></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p><label for="graduated_status">修了・卒業にするときの在籍状況</label>
+    <select id="graduated_status" name="graduated_status"><option value="">（一覧の2行目）</option>{% for st in statuses %}<option value="{{ st }}" {% if graduated == st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></p>
+
+  <h2>NASのフォルダの名前</h2>
+  <p class="muted">システムが作るフォルダの名前です。<strong>変えても、今あるフォルダは移りません。</strong>変えたあとは新しい名前のフォルダが作られ、前のフォルダと分かれます。変えるときは、NASの今のフォルダもエクスプローラーで同じ名前に直し、「NASの確認」で記録と合っているかを見てください。</p>
+  <table class="list">
+    {% for key, label in folder_fields %}
+    <tr><th><label for="folder_{{ key }}">{{ label }}</label></th>
+      <td><input type="text" id="folder_{{ key }}" name="folder_{{ key }}" value="{{ folders[key] }}" required style="width:100%"></td></tr>
+    {% endfor %}
+  </table>
+  <div class="actions"><button type="submit" class="primary">保存</button></div>
+</form>
+{% endblock %}

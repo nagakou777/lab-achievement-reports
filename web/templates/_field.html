@@ -1,0 +1,91 @@
+{# 設問1つ分。f: fields.py の設問、values: 入力済みの値、required: 必須か #}
+{# 著者などの欄（authors）は、呼び出し元の author_rows・author_members を使う（with context で読み込む） #}
+{# cat: 種類ごとの欄（data-cat）の中で使うときの種類。同じ名前のラジオボタン（held_in など）は、
+   欄が分かれていてもブラウザでは1つのグループになる。全部の欄で選んだ状態にすると最後の（隠れた）欄だけが
+   選ばれ、見えている欄の選択が外れる（隠れた欄は送られないので「必須です」になる。2026-10-21）。
+   そのため、選んだ状態にするのは報告の種類の欄だけ #}
+{% macro field(f, values, choices, attachments, required, cat=none) %}
+{% set v = values.get(f.key, "") %}
+{% if f.type == "hidden" %}<input type="hidden" name="{{ f.key }}" value="{{ v }}">{% else %}
+<div class="field">
+  <label class="label" for="f_{{ f.key }}">{{ field_label(f, request) }}{% if required %} <span class="req">{{ tr("required", request) }}</span>{% endif %}</label>
+  {% if f.help %}<span class="hint">{{ field_help(f, request) }}</span>{% endif %}
+  {% if f.key == "authors_en" %}<button type="button" data-fill-authors-en>{{ tr("fill_authors_en", request) }}</button>{% endif %}
+  {% if f.type == "textarea" %}
+    <textarea id="f_{{ f.key }}" name="{{ f.key }}" rows="3" {% if required %}required{% endif %}>{{ v }}</textarea>
+  {% elif f.type in ("date", "month") %}
+    <input id="f_{{ f.key }}" type="{{ f.type }}" name="{{ f.key }}" value="{{ v }}" {% if required %}required{% endif %}>
+  {% elif f.type == "radio" %}
+    <div class="radios{% if f.options|length > 4 %} column{% endif %}">
+    {% for o in f.options %}
+      <label><input type="radio" name="{{ f.key }}" value="{{ o }}" {% if (v == o and (cat is none or cat == values.get("category"))) or (not v and o == f.default) %}checked{% endif %} {% if required %}required{% endif %}> {{ field_option(o, request) }}</label>
+    {% endfor %}
+    </div>
+  {% elif f.type == "select" %}
+    {% set opts = choices[f.choices] %}
+    {# v が "__other__" なのは、警告・エラーで出し直したとき（下の欄の文字は <key>_other にある） #}
+    {% set matched = choice_for(v, opts) if v != "__other__" else "" %}
+    {% set is_other = v and v != "__other__" and not matched %}
+    <select id="f_{{ f.key }}" name="{{ f.key }}" {% if required %}required{% endif %}>
+      <option value="">{{ tr("choose", request) }}</option>
+      {% set code_of = choice_code_of.get(f.choices) %}
+      {% for o in opts %}<option value="{{ o }}" {% if code_of %}data-code="{{ code_of.get(o, '') }}"{% endif %} {% if o == matched %}selected{% endif %}>{{ o }}</option>{% endfor %}
+      {% if f.other %}<option value="__other__" {% if is_other or values.get(f.key) == "__other__" %}selected{% endif %}>{{ tr("not_listed_write", request) }}</option>{% endif %}
+    </select>
+    {% if code_of is not none and code_of %}
+      {# 選んだ一覧の行の区分Aの語（static/report.js が入れる）。保存すると、Zipの取り込みがこの学会・雑誌の業績として探せる #}
+      {% set saved_code = values.get(f.key ~ '_code', '') %}
+      <input type="hidden" name="{{ f.key }}_code" value="{{ matched and code_of.get(matched, '') or saved_code }}">
+    {% endif %}
+    {% if f.other %}
+      <input type="text" name="{{ f.key }}_other" value="{{ v if is_other else values.get(f.key ~ '_other', '') }}" placeholder="{{ tr("official_name_if_unlisted", request) }}">
+      <span class="hint">{{ tr("choice_placeholder_note", request) }}</span>
+    {% endif %}
+  {% elif f.type == "authors" %}
+    {% set rows = author_rows.get(f.key, []) %}
+    {% set lang = values.get(f.key ~ '_lang') or f.lang %}
+    <div class="authors" data-key="{{ f.key }}" data-affil="{{ 1 if f.affil else 0 }}" data-corr="{{ 1 if f.corr else 0 }}">
+      {# ラジオボタンにすると、種類ごとの欄（同じ name）が1つのグループになってしまうので select にする #}
+      {# 名前の言語：研究室の人を選んだときに入る表記（日本語名か英語名か）と、引用文の区切り（, ／ and）が変わる #}
+      <label class="lang"><span class="lang-q">{{ tr("author_name_format", request) }}</span>
+        <select name="{{ f.key }}_lang">
+          <option value="ja" {% if lang == "ja" %}selected{% endif %}>{{ tr("author_lang_ja", request) }}</option>
+          <option value="en" {% if lang == "en" %}selected{% endif %}>{{ tr("author_lang_en", request) }}</option>
+        </select></label>
+      <ol class="author-rows">
+      {% for i in range([rows|length + 1, 3]|max) %}
+        {% set row = rows[i] if i < rows|length else {} %}
+        {% set mem = row.get("member") %}
+        <li class="author-row">
+          <select name="{{ f.key }}_member_{{ i }}" aria-label="{{ tr("person_n", request, n=i + 1) }}">
+            <option value="">{{ tr("choose", request) }}</option>
+            <optgroup label="{{ tr("group_active", request) }}">{% for m in author_members if m.active %}<option value="{{ m.id }}" {% if mem == m.id %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</optgroup>
+            {% if row and mem and author_members|selectattr("id", "equalto", mem)|rejectattr("active")|list %}<optgroup label="{{ tr("group_left", request) }}">{% for m in author_members if not m.active and mem == m.id %}<option value="{{ m.id }}" selected>{{ m.name }}（{{ m.status }}）</option>{% endfor %}</optgroup>{% endif %}
+            <option value="other" {% if row and (mem == "other" or mem is none) %}selected{% endif %}>{{ tr("other_person", request) }}</option>
+          </select>
+          <input type="text" name="{{ f.key }}_name_{{ i }}" value="{{ row.get('name', '') }}" placeholder="{{ tr("name_in_paper", request) }}" aria-label="{{ tr("person_n_name", request, n=i + 1) }}">
+          {% if f.affil %}<input type="text" name="{{ f.key }}_aff_{{ i }}" value="{{ row.get('aff', '') }}" list="aff-choices" placeholder="{{ tr("aff_placeholder", request) }}" aria-label="{{ tr("person_n_aff", request, n=i + 1) }}">{% endif %}
+          {% if f.corr %}<label class="corr"><input type="checkbox" name="{{ f.key }}_corr_{{ i }}" value="1" {% if row.get('corr') %}checked{% endif %}> {{ tr("corresponding_author", request) }}</label>{% endif %}
+          <span class="row-buttons"><button type="button" data-act="up" aria-label="{{ tr("move_up", request) }}">↑</button><button type="button" data-act="down" aria-label="{{ tr("move_down", request) }}">↓</button><button type="button" data-act="del" aria-label="{{ tr("remove_row", request) }}">×</button></span>
+        </li>
+      {% endfor %}
+      </ol>
+      <button type="button" data-act="add">{{ tr("add_author", request) }}</button>
+      <button type="button" data-act="show-left" class="secondary small">{{ tr("show_left_members", request) }}</button>
+      {% if f.corr %}<span class="hint">{{ tr("corresponding_note", request) }}</span>{% endif %}
+      <p class="author-preview" aria-live="polite"></p>
+    </div>
+  {% elif f.type == "file" %}
+    <span class="hint">{{ tr("file_input_note", request) }}</span>
+    <input id="f_{{ f.key }}" type="url" name="{{ f.key }}_link" value="{{ values.get(f.key ~ '_link', '') }}" placeholder="{{ tr("paste_link", request) }}">
+    {% if f.key in reupload_keys %}<span class="reupload-mark">⚠ {{ tr("file_select_again", request) }}</span>{% endif %}
+    <input type="file" name="{{ f.key }}_file" data-name-check="report">
+    {% for a in attachments if a.field_key == f.key %}
+      <span class="hint">{{ tr("saved_file", request, name=a.rel_path.replace("\\", "/").split("/")[-1]) }}{% if a.original_name != a.rel_path.replace("\\", "/").split("/")[-1] %}{{ tr("renamed_from", request, name=a.original_name) }}{% endif %}</span>
+    {% endfor %}
+  {% else %}
+    <input id="f_{{ f.key }}" type="text" name="{{ f.key }}" value="{{ v }}" {% if required %}required{% endif %}>
+  {% endif %}
+</div>
+{% endif %}
+{% endmacro %}

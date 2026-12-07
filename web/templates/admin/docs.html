@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block page %}仕様の文書{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<h1>仕様の文書</h1>
+<p class="note">システムの説明・運用・仕様です（アプリの <code>README.md</code> と <code>docs/</code> を読むだけで表示）。一般メンバー向けの要点は<a href="/readme">使い方</a>にあります。</p>
+<div class="cards">
+  {% for name, rel, title in docs %}<a class="card" href="/admin/docs/{{ name }}"><h3>{{ name }}</h3><p>{{ title }}</p></a>
+  {% else %}<p>文書が見つかりません（docker-compose.yml で README.md と docs/ を渡しているか確かめてください）。</p>{% endfor %}
+</div>
+{% endblock %}

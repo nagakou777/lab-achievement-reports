@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("environment", request) }}{% endblock %}
+{% block guide %}trouble{% endblock %}
+{% block admin %}
+<h1>{{ tr("environment", request) }}</h1>
+<p class="lead">.env に書いた設定のうち、パスワード以外を確かめます。変えるときは .env を書き換えて <code>docker compose up -d</code>。</p>
+<table>
+  <tr><th>{{ tr("app_version", request) }}</th><td>{{ version }}</td></tr>
+  <tr><th>{{ tr("nas_connection", request) }}</th><td>{% if connection_root %}<code>{{ connection_root }}</code>{% else %}<span class="warn">{{ tr("unset", request) }}</span>{% endif %}<span class="hint">システムがつなぐ先（NAS_SMB_*）</span></td></tr>
+  <tr><th>{{ tr("nas_display", request) }}</th><td>{% if display_root %}<code>{{ display_root }}</code>{% else %}―{% endif %}<span class="hint">利用者に見せるパス（NAS_DISPLAY_HOST）</span></td></tr>
+  <tr><th>{{ tr("backup_target_second", request) }}</th><td>{% if backup2 %}<code>{{ backup2 }}</code>{% else %}<span class="warn">{{ tr("unset", request) }}</span>{% endif %}<span class="hint">DB_BACKUP2_*</span></td></tr>
+  <tr><th>{{ tr("backup", request) }}</th><td>毎日 {{ backup_hour }} 時<span class="hint">BACKUP_HOUR</span></td></tr>
+  <tr><th>{{ tr("upload_limits", request) }}</th><td>{{ upload_limits.max_files }} 個まで、1ファイル {{ upload_limits.max_file_bytes|filesizeformat }}、合計 {{ upload_limits.max_total_bytes|filesizeformat }}<span class="hint">UPLOAD_MAX_*</span></td></tr>
+  <tr><th>Teams</th><td>{{ "送る" if teams else "送らない（未設定）" }}<span class="hint">TEAMS_WEBHOOK_URL</span></td></tr>
+  <tr><th>APP_BASE_URL</th><td>{{ base_url or "―" }}<span class="hint">通知に付けるリンクの先</span></td></tr>
+</table>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% block title %}{{ tr("reports", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("reports", request) }}</h1>
+<p class="note">{{ tr("search_achievements", request) }} <a href="/progress">{{ tr("progress", request) }}</a>、{{ tr("trips_only_link", request) }} <a href="/trips">{{ tr("trip", request) }}</a>。</p>
+<form method="get" class="filters">
+  <label>{{ tr("keyword", request) }}<input type="text" name="q" value="{{ f.q }}" placeholder="{{ tr('keyword_placeholder', request) }}"></label>
+  <label>{{ tr("person", request) }}<select name="member">
+    <option value="">{{ tr("all_people", request) }}</option>
+    {% for m in members if m.status == active_status %}<option value="{{ m.name }}" {% if m.name == f.member %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+    <optgroup label="{{ tr('group_left', request) }}">{% for m in members if m.status != active_status %}<option value="{{ m.name }}" {% if m.name == f.member %}selected{% endif %}>{{ m.name }}</option>{% endfor %}</optgroup>
+  </select></label>
+  <label>{{ tr("type", request) }}<select name="category">
+    <option value="">{{ tr("all", request) }}</option>
+    {% for code, name in categories %}<option value="{{ code }}" {% if code == f.category %}selected{% endif %}>{{ category_label(code, request) }}</option>{% endfor %}
+  </select></label>
+  <label>{{ tr("fiscal_year", request) }}<select name="fy">
+    <option value="">{{ tr("all", request) }}</option>
+    {% for y in years %}<option value="{{ y }}" {% if y == f.fy %}selected{% endif %}>{{ tr("fy_label", request, y=y) }}</option>{% endfor %}
+  </select></label>
+  <div class="filter-actions">
+    <label class="check"><input type="checkbox" name="trip" value="1" {% if f.trip %}checked{% endif %}>{{ tr("trip_only", request) }}</label>
+    <label class="check"><input type="checkbox" name="cite" value="1" {% if show_cite %}checked{% endif %}>{{ tr("show_citation", request) }}</label>
+    <span class="filter-buttons"><button type="submit" class="primary">{{ tr("filter", request) }}</button><a href="/reports">{{ tr("clear_conditions", request) }}</a></span>
+  </div>
+</form>
+<p>{{ rows|length }}{{ tr("result_count", request) }}{% if rows|length != total %}（{{ tr("all_count", request) }}{{ total }}）{% endif %}
+  ・<a href="/reports.csv{% if query %}?{{ query }}{% endif %}">{{ tr("export_csv", request) }}</a></p>
+<p class="note">{{ tr("report_note", request) }}</p>
+<div class="scroll">
+<table>
+  <tr><th>{{ tr("date", request) }}</th><th>{{ tr("reporter", request) }}</th><th>{{ tr("type", request) }}</th><th>{{ tr("title_purpose", request) }}</th>{% if f.member %}<th>{{ tr("relationship", request) }}</th>{% endif %}</tr>
+  {% for x in rows %}{% set r = x.r %}
+  <tr><td>{{ r.event_date }}</td>
+      <td>{% if r.member_name in member_ids %}<a href="/members/{{ member_ids[r.member_name] }}">{{ r.member_name }}</a>{% else %}{{ r.member_name }}{% endif %}</td>
+      <td title="{{ category_label(r.category, request) }}">{{ chip(r.category) }}{% if r.went_on_trip %} {{ chip("G") }}{% endif %}</td>
+      <td><a href="/reports/{{ r.id }}">{{ r.title or tr("no_title", request) }}</a>{% if pages_missing(r) %} <span class="hint inline">{{ tr("pages_missing_short", request) }}</span>{% endif %}{% if x.cite %}<div class="hint">{{ x.cite }}</div>{% endif %}</td>
+      {% if f.member %}<td>{{ x.role }}</td>{% endif %}</tr>
+  {% else %}<tr><td colspan="5">{% if total %}{{ tr("no_reports", request) }}{% else %}{{ tr("none_yet", request) }}{% endif %}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

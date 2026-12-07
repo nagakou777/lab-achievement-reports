@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("documents_title", request) }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="/readme">{{ tr("user_guide", request) }}</a> &gt; {{ tr("documents_title", request) }}</p>
+<h1>{{ tr("documents_title", request) }}</h1>
+<p class="lead">{{ tr("documents_lead", request) }}</p>
+{% if unset %}<div class="errors"><p>{{ tr("documents_unset", request) }}</p></div>
+{% elif error %}<div class="errors"><p>{{ tr("documents_error", request, err=error) }}</p></div>
+{% elif not files %}<p class="hint">{{ tr("documents_empty", request) }}</p>
+{% else %}
+<table class="list"><thead><tr><th>{{ tr("file_name", request) }}</th><th>{{ tr("documents_size", request) }}</th><th>{{ tr("documents_updated", request) }}</th></tr></thead>
+{% for name, size, day in files %}
+<tr><td><a href="/documents/file?name={{ name|urlencode }}">{{ name }}</a></td><td>{{ size_label(size) }}</td><td>{{ day }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+<p class="note"><a href="/readme/naming">{{ tr("naming_rules_title", request) }}</a></p>
+{% endblock %}

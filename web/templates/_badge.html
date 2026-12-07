@@ -1,0 +1,3 @@
+{# 種類・状態のバッジ（画面のルール docs/開発と試験.md の4.1）：色＋短い語。長い説明は title と注釈に回す。使うとき：{% from "_badge.html" import chip, state with context %} #}
+{% macro chip(code) -%}<span class="chip chip-{{ code }}" title="{{ category_label(code, request) }}">{{ category_short_of(code, request) }}</span>{%- endmacro %}
+{% macro state(kind, label) -%}<span class="chip state-{{ kind }}">{{ label }}</span>{%- endmacro %}

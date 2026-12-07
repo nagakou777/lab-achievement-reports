@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% block title %}フォルダの場所を付け直す{% endblock %}
+{% block content %}
+<p><a href="{{ back }}">← 戻る</a></p>
+<h1>フォルダの場所を付け直す</h1>
+<p class="lead">{{ label }}</p>
+{% if error %}<div class="errors"><p>NASを読めません：{{ error }}</p></div>{% endif %}
+<div class="notice">
+  <p>NASでフォルダを移したり名前を変えたりしたときに、システムの記録だけを今の場所に合わせます。<strong>NASのファイルは動かしません。</strong></p>
+  {% if kind == "members" %}<p>人のフォルダを付け直すと、その中の進捗資料・業績の記録もまとめて付け直します。</p>{% endif %}
+</div>
+<h2>今の記録</h2>
+{{ path(unc, "old") }}
+<p class="{{ 'ok' if exists else 'ng' }}">{{ "このフォルダはNASにあります（付け直す必要はありません）。" if exists else "このフォルダはNASに見つかりません。" }}</p>
+
+<h2>今の場所を選ぶ</h2>
+<form method="post" class="section">
+  {% if found %}
+  <div class="field"><span class="label">候補{% if parent %}（<code>{{ parent }}</code> の中で、ほかの記録が使っていないフォルダ）{% endif %}</span>
+    <div class="radios column">{% for f in found %}<label><input type="radio" name="choice" value="{{ f }}"> {{ f }}</label>{% endfor %}</div>
+  </div>
+  {% else %}<p class="hint">候補が見つかりませんでした。下に今の場所を書いてください。</p>{% endif %}
+  <div class="field">
+    <label class="label" for="other">候補にないとき：研究データのフォルダの中のパス <span class="opt">※任意</span></label>
+    <span class="hint">例：<code>{{ folder_name("graduated", 2026) }}/田中太郎</code>（区切りは / か \）</span>
+    <input id="other" type="text" name="other">
+  </div>
+  <div class="actions"><button type="submit" class="primary">この場所に付け直す</button></div>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{# 管理画面のログイン（admin/auth.py）。ログインは HOURS 時間続き、上のバーの「ログアウト」で切れる #}
+{% block title %}ログイン｜{{ tr("admin", request) }}{% endblock %}
+{% block content %}
+<h1>管理画面のログイン</h1>
+{% if not ready %}<div class="errors"><p>管理画面のログインが設定されていません（.env の ADMIN_USER / ADMIN_PASSWORD）。</p></div>
+{% else %}
+{% if error %}<div class="errors"><p>{{ error }}</p></div>{% endif %}
+<form method="post" action="/admin/login" class="section">
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="field"><label class="label" for="user">ユーザー名</label>
+    <input id="user" name="user" autocomplete="username" required autofocus></div>
+  <div class="field"><label class="label" for="password">パスワード</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <button type="submit" class="primary">ログイン</button>
+</form>
+<p class="hint">ログインは8時間続きます。共用のPCでは、終わったら上の「ログアウト」を押してください。</p>
+{% endif %}
+{% endblock %}

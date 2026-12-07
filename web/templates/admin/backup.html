@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("backup", request) }}{% endblock %}
+{% block guide %}backup{% endblock %}
+{% block admin %}
+<h1>{{ tr("backup", request) }}</h1>
+<p class="lead">DBのコピーを毎日 {{ backup_hour }} 時に、2か所へ置きます。片方に失敗しても、もう片方には置きます。</p>
+<table>
+  <tr><th>{{ tr("storage_location", request) }}</th><th>{{ tr("last_backup", request) }}</th></tr>
+  <tr><td>{{ tr("backup_target_main", request) }}<span class="hint">{{ folder or tr("unset", request) }}（<a href="/admin/storage?purpose=backups">選ぶ</a>）</span></td>
+    <td>{{ last_backup or tr("none_yet", request) }}{% if last_backup_error %}<p class="warn">{{ tr("last_failure", request) }}: {{ last_backup_error }}</p>{% endif %}</td></tr>
+  <tr><td>{{ tr("backup_target_second", request) }}<span class="hint">{{ backup2.label or tr("backup2_unset", request) }}</span></td>
+    <td>{% if backup2.label %}{{ backup2.last or tr("none_yet", request) }}{% else %}―{% endif %}{% if backup2.error %}<p class="warn">{{ tr("last_failure", request) }}: {{ backup2.error }}</p>{% endif %}</td></tr>
+</table>
+{% if not backup2.label %}<p class="warn">{{ tr("backup2_warn", request) }}</p>{% endif %}
+<form method="post" action="/admin/backup"><button type="submit" class="primary">{{ tr("backup_now", request) }}</button></form>
+<h2>全データをJSONで書き出す・取り込む</h2>
+<p>もしもの復旧用です。全部の表を1つのJSONにしてダウンロードします（各表の説明も入ります）。ファイルの本体（NAS）は含まれません。個人情報を含むので、保管に気をつけてください。</p>
+<form method="get" action="/admin/backup/json"><button type="submit">全データのJSONをダウンロード</button></form>
+<form method="post" action="/admin/backup/json/restore" enctype="multipart/form-data">
+  <div class="field"><label class="label" for="restore-file">JSONから取り込む</label>
+    <p class="hint">取り込めるのは<strong>空のDB</strong>（メンバー・業績・進捗資料・出張が1件もない）だけです。DBの形が違うJSON（システムの版が違うとき）は取り込めません。普段の復旧は、上のDBのバックアップを使います。</p>
+    <input type="file" id="restore-file" name="file" accept=".json,application/json">
+    <label class="check"><input type="checkbox" name="confirm" value="1"> 空のDBに取り込みます（今の設定・プルダウンの一覧はJSONの内容で置き換わります）</label></div>
+  <button type="submit">JSONから取り込む</button>
+</form>
+<p class="note">戻し方は「{{ tr("admin_guide", request) }}」の「バックアップと復旧」。</p>
+{% endblock %}

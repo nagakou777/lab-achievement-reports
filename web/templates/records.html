@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}記録をNASに書き出す{% endblock %}
+{% block content %}
+<h1>記録をNASに書き出す</h1>
+<p class="lead">システムの記録（業績・進捗資料・出張報告・行事）を、NASにファイルとして残します。システムが無くなっても読めるように、年度の区切りや卒業の前に書き出してください。</p>
+{% if not ready %}<div class="errors"><p>研究データのフォルダが管理画面でまだ決まっていないため、書き出せません。</p></div>{% endif %}
+<div class="notice">
+  <p>書き出すもの：<strong>記録.pdf</strong>（人が読む形）、<strong>業績.csv</strong>（業績・出張。Excelで開ける）、README。</p>
+  <p>書き出すたびに新しいフォルダを作ります（前の書き出しは残ります。要らなければエクスプローラーで消してください）。</p>
+</div>
+
+<h2>研究室全体（1年度分）</h2>
+<p class="note">置き場所：<code>研究データのフォルダ\{{ folder_name("lab_records") }}\&lt;年度&gt;年度\</code>。{{ newsletter_name() }}の編集や、年度末の記録に。</p>
+<form method="post" action="/records/lab" class="inline-form" data-once>
+  <input type="hidden" name="form_token" value="{{ new_form_token() }}">
+  <label for="lab-fy">年度</label>
+  <select id="lab-fy" name="fy">{% for y in years %}<option value="{{ y }}">{{ y }}年度</option>{% endfor %}</select>
+  <button type="submit" class="primary">書き出す</button>
+</form>
+
+<h2>人ごと（1年度分か、全期間）</h2>
+<p class="note">置き場所：その人の研究データのフォルダの <code>{{ folder_name("member_records") }}\</code>。全期間は研究室にいた間（B4〜M2の3年間など）の全部です。卒業前に書き出しておくと、研究データと一緒に後輩に残ります。</p>
+<form method="post" class="inline-form" id="member-form" action="/records/member/{{ member_id or (members[0].id if members else 0) }}" data-once>
+  <input type="hidden" name="form_token" value="{{ new_form_token() }}">
+  <label for="member">人</label>
+  <select id="member" onchange="document.getElementById('member-form').action='/records/member/'+this.value">
+    {% for m in members %}<option value="{{ m.id }}" {% if m.id|string == member_id %}selected{% endif %}>{{ m.name }}（{{ m.status }}）</option>{% endfor %}
+  </select>
+  <label for="member-fy">範囲</label>
+  <select id="member-fy" name="fy"><option value="">全期間</option>{% for y in years %}<option value="{{ y }}">{{ y }}年度</option>{% endfor %}</select>
+  <button type="submit" class="primary">書き出す</button>
+</form>
+{% endblock %}

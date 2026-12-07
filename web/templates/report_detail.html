@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% from "_path.html" import path with context %}
+{% from "_open.html" import open_file, app_note, placed_name with context %}
+{% from "_remind.html" import no_remind with context %}
+{% block title %}{{ row.title or tr("no_title", request) }}{% endblock %}
+{% block content %}
+<p><a href="/reports">{{ tr("back_reports", request) }}</a></p>
+<h1>{{ row.title or tr("no_title", request) }}</h1>
+<p>{% if reporter %}<a href="/members/{{ reporter.id }}">{{ row.member_name }}</a>{% else %}{{ row.member_name }}{% endif %}／{{ chip(row.category) }}{% if row.went_on_trip %} {{ chip("G") }}{% endif %}／{{ tr("submitted_at", request) }} {{ row.created_at }}・{{ tr("updated_at", request) }} {{ row.updated_at }}</p>
+{% if cite %}<p class="paper">{{ cite }}</p>{% if cite_overridden %}<p class="hint">{{ tr("cite_overridden", request) }}</p>{% endif %}{% endif %}
+{% if needs_english %}{% if cite_en %}<p class="hint">{{ tr("cite_en_label", request) }}</p><p class="paper">{{ cite_en }}</p>
+{% else %}<p class="hint">{{ tr("cite_en_missing", request) }}</p>{% endif %}{% endif %}
+{% if pages_missing or row.no_remind %}<div class="notice">{% if pages_missing %}<p>{{ tr("pages_missing", request, labels="、".join(pages_missing)) }}</p>{% endif %}{{ no_remind("reports", row.id, row.no_remind, remind_from) }}</div>{% endif %}
+{% if award_source %}<p>{{ tr("award_for_report", request) }}：<a href="/reports/{{ award_source.id }}">{{ award_source.title or tr("no_title", request) }}</a></p>{% endif %}
+{% if awards %}<p>{{ tr("awards_of_report", request) }}：{% for a in awards %}<a href="/reports/{{ a.id }}">{{ a.title or tr("no_title", request) }}</a>{% if not loop.last %}、{% endif %}{% endfor %}</p>{% endif %}
+{% if trip %}<p>{{ tr("trip_section", request) }}：<a href="/trips/{{ trip.id }}">{{ trip.d.trip_place }}（{{ trip.start }}{% if trip.end and trip.end != trip.start %}〜{{ trip.end }}{% endif %}）</a>{% if trip.cancelled %}{{ tr("cancelled_paren", request) }}{% elif trip.reports|length > 1 %}{{ tr("trip_talk_count", request, n=trip.reports|length) }}{% endif %}</p>{% endif %}
+<p class="actions-row"><a class="button" href="/reports/{{ row.id }}/edit">{{ tr("edit_this_report", request) }}</a>{% if trip and not trip.cancelled %}<a class="button secondary" href="/trips/{{ trip.id }}">{{ tr("open_trip", request) }}</a>{% elif row.category in ("B", "C", "F") %}<a class="button secondary" href="/reports/{{ row.id }}/edit">{{ tr("add_trip_report", request) }}</a>{% endif %}{% if can_add_award and award_url %}<a class="button secondary" href="{{ award_url }}">{{ tr("edit_registered_award", request) }}</a>{% elif can_add_award %}<a class="button secondary" href="/report?category=E&amp;award_for={{ row.id }}">{{ tr("register_award", request) }}</a>{% endif %}</p>
+{% if folder %}
+<section class="data-box">
+  <h2>{{ tr("nas_folder_title", request) }}</h2>
+  <p class="note">{{ tr("report_folder_note", request) }}</p>
+  {{ path(folder.unc, "folder") }}
+  {% if folder.missing %}<div class="errors"><p>{{ tr("folder_missing", request) }}</p><p><a class="button secondary" href="/reports/{{ row.id }}/relink">{{ tr("choose_current_location", request) }}</a></p></div>
+  {% elif folder.error %}<p class="warn">{{ tr("nas_unreadable", request) }}: {{ folder.error }}</p>{% else %}
+  <ul class="checks">
+    <li class="{{ 'ok' if folder.pdf else 'ng' }}">PDF：{{ tr("present", request) if folder.pdf else tr("not_present", request) }}</li>
+    <li class="{{ 'ok' if folder.editable else 'ng' }}">{{ tr("editable_form", request) }}：{{ tr("present", request) if folder.editable else tr("not_present", request) }}</li>
+    <li class="{{ 'ok' if folder.readme_written else 'ng' }}">{{ tr("readme", request) }}：{{ tr("present", request) if folder.readme_written else tr("not_present", request) }}</li>
+  </ul>
+  {% if folder.files %}<details><summary>{{ tr("files_in_folder", request, n=folder.files|length) }}</summary><ul class="files">{% for f in folder.files %}<li>{{ f }}</li>{% endfor %}</ul></details>{% endif %}
+  {% endif %}
+</section>
+{% endif %}
+<table>
+  {% for f in shown if f.type != "hidden" %}
+    {% if f.type == "file" %}
+    <tr><th>{{ field_label(f, request) }}</th><td>{% if data.get(f.key ~ '_link') %}<a href="{{ data.get(f.key ~ '_link') }}">{{ data.get(f.key ~ '_link') }}</a>{% endif %}
+      {% for g in version_groups(files|selectattr("label", "equalto", f.key)|list, "stored") %}{% set a = g.latest %}<div>{{ placed_name(a.name, a.original) }} {{ open_file(a) }}<br><code>{{ a.unc }}</code>
+        {% if g.older %}<details class="older"><summary>{{ tr("older_versions", request, n=g.older|length) }}</summary><ul class="files">{% for o in g.older %}<li>{{ placed_name(o.name, o.original) }} {{ open_file(o) }}<br><code>{{ o.unc }}</code></li>{% endfor %}</ul></details>{% endif %}</div>{% endfor %}</td></tr>
+    {% elif f.type == "authors" %}
+    <tr><th>{{ field_label(f, request) }}</th><td>{{ data.get(f.key, "") }}{% if f.affil and data.get("authors_note") %}（{{ affil(data.get("authors_note")) }}）{% endif %}
+      {% if data.get(f.key ~ '_list') %}<ol class="hint">{% for a in data.get(f.key ~ '_list') %}<li>{% if a.member and a.member in member_links %}<a href="/members/{{ a.member }}">{{ member_links[a.member] }}</a>{% else %}{{ a.name }}{{ tr("other_paren", request) }}{% endif %}{% if a.aff %}：{{ a.aff }}{% endif %}</li>{% endfor %}</ol>{% endif %}</td></tr>
+    {% else %}
+    <tr><th>{{ field_label(f, request) }}</th><td class="pre">{{ data.get(f.key, "") }}</td></tr>
+    {% endif %}
+  {% endfor %}
+</table>
+{% if files|selectattr("app")|list %}{{ app_note() }}{% endif %}
+<p class="note">{{ tr("delete_note", request) }} <a href="/reports/{{ row.id }}/history">{{ tr("revision_history", request) }}{% if revisions %}（{{ revisions }}）{% endif %}</a></p>
+
+{% endblock %}

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_badge.html" import state with context %}
+{% block title %}{{ tr("zip_preview_title", request) }}{% endblock %}
+{% block content %}
+{% set titles = {"progress": tr("progress", request), "conf": tr("zip_group_conf", request), "talk": tr("zip_group_talk", request),
+                 "trip": tr("trip", request), "thesis": tr("zip_group_thesis", request), "skip": tr("zip_group_skip", request),
+                 "reject": tr("zip_group_reject", request)} %}
+{% set dests = {"progress": tr("zip_dest_progress", request), "conf": tr("zip_dest_conf", request), "talk": tr("zip_dest_talk", request),
+                "trip": tr("zip_dest_trip", request), "thesis": tr("zip_dest_thesis", request)} %}
+{% set none_yet = {"talk": tr("zip_none_talk", request), "conf": tr("zip_none_conf", request), "trip": tr("zip_none_trip", request)} %}
+<p><a href="/zip?member={{ member.id }}">{{ tr("zip_restart", request) }}</a></p>
+<h1>{{ tr("zip_preview_title", request) }}</h1>
+<p class="lead">{{ member.name }}（{{ tr("zip_n_files", request, n=nfiles) }}）</p>
+<p class="zip-summary"><span class="tag ok">✔ {{ tr("zip_count_ok", request) }} {{ counts.ok }}</span> <span class="tag warn">⚠ {{ tr("zip_count_warn", request) }} {{ counts.warn }}</span> <span class="tag ng">✖ {{ tr("zip_count_ng", request) }} {{ counts.ng }}</span></p>
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>{% endif %}
+<p class="note">{{ tr("zip_preview_note", request) }}</p>
+<form method="post" action="/zip/commit" class="section" data-once id="zip-rows">
+  <input type="hidden" name="token" value="{{ token }}">
+  {% for kind, group in groups %}
+  <h2 class="zip-group">{{ titles[kind] }}（{{ group|length }}）{% if dests[kind] %}<span class="hint">　{{ dests[kind] }}</span>{% endif %}</h2>
+  {% for r in group %}
+  {% if kind in ("skip", "reject") %}
+  <div class="section zip-row {{ 'ng' }}">
+    <p><span class="tag ng">✖</span> {{ r.final }}</p>
+    <p class="warnings">{{ loc(r.reason, request) }}</p>
+    {% if r.example %}<p class="hint">{{ tr("zip_example", request) }}{{ loc(r.example, request) }}</p>{% endif %}
+    {% if r.fixable %}<p><button type="button" class="secondary zip-fix" data-file="{{ r.file_id }}" data-name="{{ name_en }}"
+        data-ext="{{ r.final.rsplit('.', 1)[-1] }}" data-year="{{ r.final[:4] if r.final[:4].isdigit() else '' }}">{{ tr("zip_fix_name", request) }}</button>
+      <span class="hint">{{ tr("zip_fix_hint", request) }}</span></p>
+    <p class="warnings zip-fix-msg" hidden></p>{% endif %}
+  </div>
+  {% else %}
+  {% set can = (kind == "progress" or kind == "thesis" or r.candidates) %}
+  {% set good = (kind == "progress" or kind == "thesis" or r.target) and not r.notes %}
+  <fieldset class="section zip-row {{ 'ok' if good else 'warn' }}">
+    <legend><label><input type="checkbox" name="include_{{ r.i }}" value="1" {% if r.include %}checked{% endif %} {% if not can %}disabled{% endif %}>
+      <span class="tag {{ 'ok' if good else 'warn' }}">{{ '✔' if good else '⚠' }}</span>
+      {% if kind == "progress" %}{{ r.final }}{% else %}{{ loc(r.label, request) }}{% endif %}</label></legend>
+    <ul class="zip-files">{% for f in r.files %}<li>{{ f.name }}{% if f.renamed_from %} {{ state("edit", tr("zip_renamed", request)) }} <span class="hint">{{ tr("zip_old_name", request) }}{{ f.renamed_from }}</span>{% endif %}　{% for tg in f.tags %}<span class="tag ok">{{ loc(tg, request) }}</span> {% endfor %}</li>{% endfor %}</ul>
+    {% if kind == "progress" and r.files|length > 1 %}<p class="hint">{{ tr("zip_same_number", request) }}</p>{% endif %}
+    {% for n in r.notes %}<p class="warnings">{{ loc(n, request) }}</p>{% endfor %}
+    {% if kind == "progress" %}
+      {% if r.used %}<p class="warnings">{{ tr("zip_number_used", request) }}</p>{% endif %}
+      <div class="field"><label class="label">{{ tr("meeting_date", request) }} <span class="req">{{ tr("zip_required", request) }}</span></label>
+        <input type="date" name="date_{{ r.i }}" value="{{ r.date }}" data-need>
+        <span class="hint">{{ tr("zip_date_hint", request) }}</span></div>
+      <div class="field"><label class="label">{{ tr("progress_title", request) }} <span class="req">{{ tr("zip_required", request) }}</span></label>
+        <input type="text" name="title_{{ r.i }}" value="{{ r.title }}" data-need>
+        <span class="hint">{{ tr("zip_title_hint", request) }}</span></div>
+      <div class="field"><label class="label">{{ tr("material_number", request) }}</label>
+        <input type="number" name="number_{{ r.i }}" value="{{ r.number or '' }}" min="1" max="999"></div>
+    {% elif kind in ("conf", "trip", "talk") %}
+      {% if r.candidates %}
+      <div class="field"><label class="label">{{ tr("zip_target_trip" if kind == "trip" else "zip_target_report", request) }}{% if r.candidates|length > 1 %} <span class="req">{{ tr("choose", request) }}</span>{% endif %}</label>
+        <select name="target_{{ r.i }}" {% if r.include or r.candidates|length > 1 %}data-need{% endif %}>
+          {% if r.candidates|length > 1 %}<option value="">{{ tr("choose", request) }}</option>{% endif %}
+          {% for c in r.candidates %}<option value="{{ c.id }}" {% if c.id == r.target %}selected{% endif %}>{{ c.date }}　{{ c.title or c.conference }}</option>{% endfor %}
+        </select></div>
+      {% else %}
+      <p class="warnings">{{ none_yet[kind] }}
+        {% if kind != "trip" %}<a href="/report">{{ tr("zip_add_report", request) }}</a>{% else %}<a href="/trips/new">{{ tr("zip_add_trip", request) }}</a>{{ tr("zip_add_trip_note", request) }}{% endif %}</p>
+      {% endif %}
+    {% elif kind == "thesis" %}
+      <p class="hint">{{ tr("zip_all_drafts", request) }}</p>
+    {% endif %}
+  </fieldset>
+  {% endif %}
+  {% endfor %}
+  {% endfor %}
+  {% if ignored %}<div class="notice"><p>{{ tr("zip_ignored", request) }}</p><ul>{% for i in ignored %}<li>{{ loc(i, request) }}</li>{% endfor %}</ul></div>{% endif %}
+  <button type="submit">{{ tr("zip_register", request) }}</button>
+</form>
+<script src="{{ asset('zip_import.js') }}"></script>
+<script src="{{ asset("zip-rename.js") }}"></script>
+{% endblock %}

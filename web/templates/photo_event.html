@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ e.name }}{% endblock %}
+{% macro files(title, names, folder, cls="") %}
+<h2 class="{{ cls }}">{{ title }}{{ tr("photo_count", request, n=names|length) }}</h2>
+{% if folder %}<p class="linkbox"><code>{{ folder }}</code></p>{% endif %}
+{% if names %}<details{% if names|length <= 20 %} open{% endif %}><summary class="hint inline">{{ tr("file_name", request) }}</summary><ul class="files">{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul></details>
+{% else %}<p class="hint">{{ tr("none", request) }}</p>{% endif %}
+{% endmacro %}
+{% block content %}
+<p><a href="/photos/events">← {{ tr("event_list", request) }}</a></p>
+<h1>{{ e.name }}</h1>
+<p>{{ e.start_date }}{% if e.end_date and e.end_date != e.start_date %}〜{{ e.end_date }}{% endif %}{% if e.place %}／{{ e.place }}{% endif %}</p>
+<p><a class="button" href="/photos?event={{ e.id }}">{{ tr("add_photos", request) }}</a></p>
+<p class="note">{{ tr("photo_nas_note", request, ok=dirs[True], ng=dirs[False]) }}</p>
+{% if p.error %}<div class="errors"><p>{{ tr("nas_read_failed", request) }}{{ p.error }}</p></div>
+{% else %}
+{{ files(tr("photos_ok_heading", request), p.ok, p.ok_folder) }}
+{{ files(tr("photos_ng_heading", request), p.ng, p.ng_folder) }}
+{% if p.unsorted or p.other_dirs %}
+<div class="warnings">
+  <p>{{ tr("photo_unsorted_note", request, folder=p.folder, ok=dirs[True], ng=dirs[False]) }}</p>
+  <ul>{% for n in p.unsorted %}<li>{{ n }}</li>{% endfor %}{% for d in p.other_dirs %}<li>{{ d }}\{{ tr("folder_paren", request) }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% endif %}
+<h2>{{ tr("upload_records", request) }}</h2>
+<p class="note">{{ tr("upload_records_note", request) }}</p>
+<ul>{% for u in uploads %}<li>{{ tr("upload_record_row", request, who=u.uploader, n=u.n, last=u.last[:16]|replace("T", " ")) }}</li>{% else %}<li class="hint">{{ tr("none", request) }}</li>{% endfor %}</ul>
+{% endblock %}

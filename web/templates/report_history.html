@@ -1,0 +1,32 @@
+{# 修正の履歴（報告・出張で共通）。heading・back_url・restore_base（戻す先の管理画面のURL）・updated_at・entries #}
+{% extends "base.html" %}
+{% block title %}{{ tr("revision_history", request) }}｜{{ heading }}{% endblock %}
+{% block content %}
+<p><a href="{{ back_url }}">{{ tr("back_to_report", request) }}</a></p>
+<h1>{{ tr("revision_history", request) }}</h1>
+<p>{{ heading }}</p>
+{% if request.query_params.get("restored") %}<p class="notice">{{ tr("revision_restored", request) }}</p>{% endif %}
+<p class="lead">{{ tr("revision_lead", request) }}</p>
+<p>{{ tr("revision_current", request) }}：{{ updated_at.replace("T", " ") }}</p>
+{% for e in entries %}
+<section class="data-box">
+  <h2>{{ tr("revision_saved_at", request) }} {{ e.rev.saved_at.replace("T", " ") }}</h2>
+  <p class="hint">{{ tr("revision_replaced_at", request) }} {{ e.rev.replaced_at.replace("T", " ") }}{% if e.rev.reason %}（{{ e.rev.reason }}）{% endif %}</p>
+  {% if e.changes %}
+  <div class="scroll"><table>
+    <tr><th>{{ tr("revision_field", request) }}</th><th>{{ tr("revision_this", request) }}</th><th>{{ tr("revision_next", request) }}</th></tr>
+    {% for label, before, after in e.changes %}
+    <tr><th>{{ label_text(label, request) }}</th><td class="pre">{{ before or tr("empty_value", request) }}</td><td class="pre">{{ after or tr("empty_value", request) }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p>{{ tr("revision_no_change", request) }}</p>{% endif %}
+  <form method="post" action="{{ restore_base }}/{{ e.rev.id }}"
+        onsubmit="return confirm('{{ tr('revision_restore_confirm', request) }}')">
+    <button type="submit" class="secondary">{{ tr("revision_restore", request) }}</button>
+    <span class="hint">{{ tr("revision_restore_note", request) }}</span>
+  </form>
+</section>
+{% else %}
+<p>{{ tr("revision_none", request) }}</p>
+{% endfor %}
+{% endblock %}

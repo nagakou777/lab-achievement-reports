@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block page %}名前の確認{% endblock %}
+{% block admin %}
+<h1>名前の確認</h1>
+<p class="lead">メンバー表の氏名・英語表記が、今のルールに合っているかを点検します。名前の空白の乱れや英字以外の文字は、ファイル名の照合・英語の引用文・Teams通知などに影響します。</p>
+<ul class="guide-list">
+  <li>メンバー表（<a href="/members">/members</a>）で名前を保存すると、<strong>直せる乱れ</strong>（前後・全角・連続の空白、全角英字、見えない文字）は自動で整います。</li>
+  <li><strong>直せないもの</strong>（英語表記に英字・空白以外が入る、名と姓が分かれていない）は、エラーになって保存されません。</li>
+  <li>すでにある名前は、今回変えなければ、前から合わない形でも保存できます。この一覧で見つけて、直してください。</li>
+</ul>
+{% if rows %}
+<table class="list"><thead><tr><th>氏名</th><th>英語表記</th><th>確かめること</th></tr></thead><tbody>
+{% for m, problems in rows %}<tr><td><a href="/members#m{{ m.id }}">{{ m.name }}</a></td><td>{{ m.name_en }}</td>
+  <td><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="notice">直す名前はありません。</p>{% endif %}
+<p class="note">氏名を直すと、報告・出張（とその履歴）の報告者の名前も新しい氏名になります。NASのフォルダの名前と、すでに保存した引用文・著者の名前の文字は変わりません。詳しくは<a href="/admin/docs/管理者の運用">管理者の運用</a>の「メンバーの名前」。</p>
+{% endblock %}

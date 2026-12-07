@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("error_title", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("error_title", request) }}</h1>
+<div class="warnings" role="alert">
+  <p>{{ tr("error_lead", request) }}</p>
+  <p>{{ tr("error_saved_note", request) }}</p>
+</div>
+<p>{{ tr("error_tell", request) }}</p>
+<table>
+  <tr><th>{{ tr("error_no", request) }}</th><td><code>{{ entry.id }}</code></td></tr>
+  <tr><th>{{ tr("error_at", request) }}</th><td>{{ entry.at.replace("T", " ") }}</td></tr>
+  <tr><th>{{ tr("error_page", request) }}</th><td><code>{{ entry.method }} {{ entry.path }}</code></td></tr>
+</table>
+<p><a class="button" href="/">{{ tr("back_home", request) }}</a></p>
+{% endblock %}

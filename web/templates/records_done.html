@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% block title %}書き出しました{% endblock %}
+{% block content %}
+<h1>書き出しました</h1>
+<p class="lead">{% if member %}{{ member.name }}{% else %}研究室全体{% endif %}・{{ scope }}</p>
+{% if failed %}<div class="errors"><p>次のファイルは書き出せませんでした。</p><ul>{% for f in failed %}<li>{{ f }}</li>{% endfor %}</ul></div>{% endif %}
+{{ path(unc, "folder") }}
+<ul class="files">{% for f in saved %}<li>{{ f }}</li>{% endfor %}</ul>
+<p><a href="/records">書き出しの画面に戻る</a>{% if member %}・<a href="/members/{{ member.id }}">{{ member.name }} のページ</a>{% endif %}</p>
+{% endblock %}

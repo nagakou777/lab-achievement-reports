@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}NASとの食い違い{% endblock %}
+{% block content %}
+<h1>NASとの食い違い</h1>
+<p class="lead">NASのフォルダは、エクスプローラーからも自由に移したり名前を変えたりできます。ここでは、システムの記録とNASの今の中身が合っていないところを出します（見るだけで、何も変えません）。</p>
+{% if errors %}<div class="errors"><p>NASを読めません：{{ errors|join("、") }}</p></div>{% endif %}
+
+<h2>記録はあるのに、NASに見つからないフォルダ（{{ missing|length }}件）</h2>
+{% if missing %}
+<p class="note">NASで移したり名前を変えたりした場合は「今の場所を選ぶ」で付け直します。消した場合は、要らない記録を管理画面で削除します。</p>
+<div class="scroll"><table>
+  <tr><th>記録</th><th>記録しているパス</th><th></th></tr>
+  {% for x in missing %}<tr><td>{{ x.label }}</td><td><code>{{ x.unc }}</code></td><td><a href="{{ x.url }}">今の場所を選ぶ</a></td></tr>{% endfor %}
+</table></div>
+{% else %}<p class="ok">ありません。</p>{% endif %}
+
+<h2>最終版のファイルが見つからない進捗資料（{{ lost_pptx|length }}件）</h2>
+{% if lost_pptx %}
+<p class="note">フォルダはありますが、最後に上げたファイルがありません（名前を変えた・消した）。必要なら「直した版を上げ直す」で上げ直してください。</p>
+<ul>{% for p in lost_pptx %}<li><a href="/progress/{{ p.id }}">{{ p.fiscal_year }}_{{ "%03d"|format(p.number) }} {{ p.title }}</a>（{{ p.pptx }}）</li>{% endfor %}</ul>
+{% else %}<p class="ok">ありません。</p>{% endif %}
+
+<h2>NASにはあるのに、記録の無いフォルダ（{{ unlinked|length }}件）</h2>
+<p class="note">進捗資料・学会・論文のフォルダのうち、システムの記録とつながっていないもの。エクスプローラーで直接作ったフォルダや、名前を変えた後に付け直していないフォルダです。そのままでもかまいません（付け直すときは、見つからない側の「今の場所を選ぶ」から選べます）。</p>
+{% if unlinked %}
+<div class="scroll"><table>
+  <tr><th>人</th><th>場所</th><th>フォルダ</th></tr>
+  {% for x in unlinked %}<tr><td><a href="/members/{{ x.member.id }}">{{ x.member.name }}</a></td><td>{{ x.place }}</td><td>{{ x.name }}</td></tr>{% endfor %}
+</table></div>
+{% else %}<p class="ok">ありません。</p>{% endif %}
+{% endblock %}

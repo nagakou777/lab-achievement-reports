@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="{{ 'en' if request.state.language == 'en' else 'ja' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ tr("brand", request) }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ asset("style.css") }}">
+<style>
+body { background: #fff; } main { padding-top: 8px; }
+/* compact popup: 4-column grid, result and buttons on top, hints hidden, so it fits without scrolling */
+#wz { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px 12px; align-items: start; }
+#wz .field { margin: 0; padding: 0; border: 0; min-width: 0; grid-column: span 2; }
+#wz .field > .label { display: block; font-size: 14px; margin: 0 0 2px; }
+#wz select, #wz input[type=text], #wz input[type=number], #wz button { box-sizing: border-box; margin: 0; min-height: 34px; height: 34px; padding: 2px 8px; font-size: 15px; }
+#wz .field > select { width: 100%; }
+#wz .field:has(#w-kind) { grid-column: 1 / -1; }
+#wz #q-year { grid-column: span 1; } #wz #q-name { grid-column: span 3; }
+#wz #q-rev { grid-column: span 3; } #wz .field:has(#w-ext) { grid-column: span 1; }
+#wz #q-name select { width: 55%; } #wz #q-name input { width: 42% !important; }
+#wz #w-year { width: 100% !important; } #wz #w-ext { width: 100%; }
+#wz .hint:not(#w-msg):not(#w-revhint) { display: none; }
+#wz #w-result { grid-column: 1 / -1; margin: 0 0 4px; padding-bottom: 4px !important; border-bottom: 1px solid #ccc !important; }
+#wz #w-result h2 { font-size: 14px; margin: 0 0 2px; }
+#wz #w-result p { margin: 4px 0; }
+#wz #w-result > p:nth-of-type(1) { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#wz #w-out { font-size: 1.1em !important; overflow-wrap: anywhere; }
+#wz .errors { margin: 4px 0; padding: 4px 8px 4px 28px; }
+</style>
+</head>
+<body>
+{# ポップアップの中に出す用：サイトのヘッダー・フッター・共通の script は無し（別のページへ移るリンクも置かない） #}
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

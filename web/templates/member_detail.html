@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% block title %}{{ m.name }}{% endblock %}
+{% block content %}
+<p><a href="/members">{{ tr("back_members", request) }}</a></p>
+<h1>{{ m.name }}{% if m.name_en %} <span class="hint inline">{{ m.name_en }}</span>{% endif %}</h1>
+<p class="lead">{{ m.position or "" }}・{{ m.status or tr("no_affiliation_record", request) }}{% if m.graduation_year %}・{{ m.graduation_year }}{% endif %}{% if m.research_fields %}／{{ m.research_fields }}{% endif %}</p>
+{% if career %}<p class="hint">{{ tr("career_label", request) }}{% for fy, text in career.items() %}{{ tr("fy_label", request, y=fy) }} {{ text }}{% if not loop.last %}　／　{% endif %}{% endfor %}{{ tr("edit_in_open", request) }}<a href="/members?fy={{ career.keys()|list|last }}#m{{ m.id }}">{{ tr("member_list", request) }}</a>{{ tr("edit_in_close", request) }}</p>{% endif %}
+<p class="actions-row"><a class="button" href="/progress/new?member={{ m.id }}">{{ tr("progress_upload", request) }}</a><a class="button secondary" href="/report">{{ tr("submit_report_or_trip", request) }}</a><a class="button secondary" href="/report?category=G&member={{ m.id }}">{{ tr("new_trip_only", request) }}</a></p>
+
+<section class="due" aria-label="{{ tr("not_submitted_items", request) }}">
+{% if due %}
+  <h2>{{ tr("not_submitted_items", request) }}</h2>
+  <p class="hint">{{ tr("due_hint", request) }}</p>
+  {% for ja, en, items in due %}
+  <h3>{{ en if request.state.language == "en" else ja }}</h3>
+  <ul class="due-list">{% for d in items %}<li>{{ d.text }}　<a class="button secondary small" href="{{ d.path }}">{{ d.label }}</a></li>{% endfor %}</ul>
+  {% endfor %}
+{% else %}<p class="notice">{{ tr("nothing_due", request) }}</p>{% endif %}
+</section>
+
+<nav class="toc" aria-label="{{ tr("on_this_page", request) }}">
+  <a href="#timeline">{{ tr("member_activity", request) }}</a><a href="#data">{{ tr("research_data_tab", request) }}</a><a href="#works">{{ tr("achievement_list", request) }}</a><a href="#trips">{{ tr("trip", request) }}</a><a href="#counts">{{ tr("counts", request) }}</a><a href="#export">{{ tr("export", request) }}</a>
+</nav>
+
+<h2 id="timeline">{{ tr("member_activity", request) }}</h2>
+<p class="note">{{ tr("timeline_note", request) }}</p>
+{% for fy, months in timeline.items() %}
+<details class="year" {% if loop.first %}open{% endif %}>
+  <summary>{{ tr("fy_label", request, y=fy) if fy else tr("no_date", request) }}{% if fy in career %}・{{ career[fy] }}{% endif %}（{{ tr("n_items", request, n=months.values()|map("length")|sum) }}）</summary>
+  {% for month, entries in months.items() %}
+  <div class="tl-month">
+    <h3>{{ loc(month, request) }}</h3>
+    <ul class="timeline">
+      {% for x in entries %}
+      <li class="{{ x.cls }}"><span class="tl-date">{{ x.date[5:] if x.date else "" }}</span><span class="kind">{{ loc(x.kind, request) }}{% if x.trip %}{{ tr("plus_trip", request) }}{% endif %}</span><a href="{{ x.url }}">{{ x.title or tr("no_title", request) }}</a>{% if x.note %} <span class="hint inline">{{ loc(x.note, request) }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endfor %}
+</details>
+{% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endfor %}
+
+<h2 id="data">{{ tr("research_data", request) }}</h2>
+{% if not m.data_dir %}
+  <p class="hint">{% if research_ready %}{{ tr("research_folder_none", request) }}{% else %}{{ tr("research_root_unset", request) }}{% endif %}</p>
+{% else %}
+  <p class="note">{{ tr("nas_live_note", request) }}</p>
+  {{ path(overview.unc if overview else "", "member-folder") }}
+  {% if overview and overview.missing %}<div class="errors"><p>{{ tr("member_folder_missing", request) }}</p><p><a class="button secondary" href="/members/{{ m.id }}/relink">{{ tr("choose_current_location", request) }}</a></p></div>
+  {% elif overview and overview.error %}<p class="warn">{{ tr("nas_unreadable_colon", request) }}{{ overview.error }}</p>
+  {% elif overview %}
+  <table class="data-sections">
+    <tr><th>{{ tr("folder", request) }}</th><th>{{ tr("contents", request) }}</th></tr>
+    {% for s in overview.sections %}
+    <tr><td>{{ s.name }}</td><td>{{ tr("dirs_files", request, d=s.dirs|length, f=s.files|length) }}
+      {% for label, ok in s.checks %}<div class="{{ 'ok' if ok else 'ng' }}">{{ loc(label, request) }}：{{ tr("present", request) if ok else tr("not_present", request) }}</div>{% endfor %}</td></tr>
+    {% endfor %}
+    {% if overview.unknown %}<tr><td>{{ tr("other_folders", request) }}</td><td>{{ overview.unknown|join(tr("list_sep", request)) }}</td></tr>{% endif %}
+  </table>
+  {% endif %}
+
+  <h3>{{ tr("progress", request) }}（{{ progress_checks|length }}）</h3>
+  {% if progress_checks %}
+  <div class="scroll"><table>
+    <tr><th>{{ tr("material_number", request) }}</th><th>{{ tr("progress_title", request) }}</th><th>{{ tr("final_version", request) }}</th><th>{{ tr("source_data", request) }}</th><th>README</th></tr>
+    {% for x in progress_checks %}{% set c = x.c %}
+    <tr><td>{{ code(x.p) }}</td><td><a href="/progress/{{ x.p.id }}">{{ x.p.title }}</a></td>
+      {% if c.missing %}<td colspan="3" class="ng"><a href="/progress/{{ x.p.id }}/relink">{{ tr("folder_not_found", request) }}</a></td>{% elif c.error %}<td colspan="3" class="warn">{{ tr("nas_unreadable", request) }}</td>{% else %}
+      {% if not x.p.pptx %}<td class="warn">{{ tr("not_uploaded_yet", request) }}</td>{% else %}<td class="{{ 'ok' if c.pptx_ok else 'ng' }}">{{ tr("present", request) if c.pptx_ok else tr("not_found_short", request) }}</td>{% endif %}
+      <td class="{{ 'ok' if c.data else 'ng' }}">{{ tr("n_files", request, n=c.data|length) if c.data else tr("not_present", request) }}</td>
+      <td class="{{ 'ok' if c.readme_written else 'ng' }}">{{ tr("readme_done", request) if c.readme_written else (tr("readme_absent", request) if c.readme is none else tr("readme_template", request)) }}</td>{% endif %}</tr>
+    {% endfor %}
+  </table></div>
+  {% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+
+  <h3>{{ tr("papers_presentations", request) }}（{{ report_folders|length }}）</h3>
+  {% if report_folders %}
+  <div class="scroll"><table>
+    <tr><th>{{ tr("date", request) }}</th><th>{{ tr("title_col", request) }}</th><th>PDF</th><th>{{ tr("editable_form", request) }}</th><th>README</th></tr>
+    {% for x in report_folders %}{% set c = x.c %}
+    <tr><td>{{ x.r.event_date }}</td><td><a href="/reports/{{ x.r.id }}">{{ x.r.title }}</a>{% if pages_missing(x.r) %} <span class="hint inline">{{ tr("pages_missing_short", request) }}</span>{% endif %}</td>
+      {% if c.missing %}<td colspan="3" class="ng"><a href="/reports/{{ x.r.id }}/relink">{{ tr("folder_not_found", request) }}</a></td>{% elif c.error %}<td colspan="3" class="warn">{{ tr("nas_unreadable", request) }}</td>{% else %}
+      <td class="{{ 'ok' if c.pdf else 'ng' }}">{{ tr("present", request) if c.pdf else tr("not_present", request) }}</td>
+      <td class="{{ 'ok' if c.editable else 'ng' }}">{{ tr("present", request) if c.editable else tr("not_present", request) }}</td>
+      <td class="{{ 'ok' if c.readme_written else 'ng' }}">{{ tr("readme_done", request) if c.readme_written else (tr("readme_absent", request) if c.readme is none else tr("readme_template", request)) }}</td>{% endif %}</tr>
+    {% endfor %}
+  </table></div>
+  <p class="note">{{ tr("editable_note", request) }}</p>
+  {% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+{% endif %}
+
+<h2 id="works">{{ tr("achievement_list", request) }}</h2>
+{% if works %}
+<div class="copy-block">
+  <div class="copy-head"><h3>{{ tr("works_heading", request) }}</h3><button type="button" class="copy secondary small" data-target="works-text">{{ tr("copy", request) }}</button></div>
+  <div class="paper" id="works-text">
+  {% for y, entries in works.items() %}
+    <p class="month">{{ tr("fy_label", request, y=y) }}</p>
+    {% for e in entries %}<p class="cite">{{ e.cite }}</p>{% endfor %}
+  {% endfor %}
+  </div>
+</div>
+{% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+
+<h2 id="trips">{{ tr("trip", request) }}（{{ trips|length }}）</h2>
+{% if trips %}
+<div class="scroll">
+<table>
+  <tr><th>{{ tr("period", request) }}</th><th>{{ tr("destination", request) }}</th><th>{{ tr("purpose_title", request) }}</th></tr>
+  {% for t in trips %}
+  <tr><td><a href="/trips/{{ t.id }}">{{ t.start }}{% if t.end and t.end != t.start %}〜{{ t.end }}{% endif %}</a></td><td>{{ t.d.trip_place }}</td><td>{% for r in t.reports %}<a href="/reports/{{ r.id }}">{{ r.title }}</a>{% if not loop.last %}<br>{% endif %}{% else %}{{ t.d.purpose }}{% endfor %}{% if t.body_missing %} <a class="hint inline" href="/trips/{{ t.id }}/edit">{{ tr("body_missing", request) }}</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+
+<h2 id="counts">{{ tr("yearly_counts", request) }}</h2>
+{% if years %}
+<div class="scroll">
+<table class="counts">
+  <tr><th>{{ tr("fiscal_year", request) }}</th>{% for code_, name in categories %}{% set name = loc(name, request) if code_ == "P" else category_label(code_, request) %}<th title="{{ name }}">{{ name.split("（")[0].split(" (")[0] }}</th>{% endfor %}</tr>
+  {% for y in years %}
+  <tr><td>{{ y }}</td>{% for code_, name in categories %}{% set n = counts.get((y, code_), 0) %}<td>{% if n %}{% if code_ == "P" %}<a href="/progress?fy={{ y }}">{{ n }}</a>{% else %}<a href="/reports?member={{ m.name|urlencode }}&fy={{ y }}&category={{ code_ }}">{{ n }}</a>{% endif %}{% endif %}</td>{% endfor %}</tr>
+  {% endfor %}
+</table>
+</div>
+{% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+<p class="note"><a href="/reports?member={{ m.name|urlencode }}">{{ tr("see_in_reports", request) }}</a>・<a href="/reports.csv?member={{ m.name|urlencode }}">{{ tr("export_csv_short", request) }}</a>・<a href="/researchmap/{{ m.id }}.zip">{{ tr("export_researchmap_short", request) }}</a></p>
+
+<h2 id="export">{{ tr("export_record", request) }}</h2>
+<p class="note">{{ tr("export_note", request) }}</p>
+<form method="post" action="/records/member/{{ m.id }}" class="inline-form" data-once>
+  <input type="hidden" name="form_token" value="{{ new_form_token() }}">
+  <label for="export-fy">{{ tr("range", request) }}</label>
+  <select id="export-fy" name="fy"><option value="">{{ tr("all_periods", request) }}</option>{% for y in years %}<option value="{{ y }}">{{ tr("fy_label", request, y=y) }}</option>{% endfor %}</select>
+  <button type="submit" class="primary">{{ tr("export", request) }}</button>
+</form>
+
+{% endblock %}

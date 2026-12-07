@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% from "_path.html" import path with context %}
+{% block title %}{{ tr("redo_progress" if redo else "progress_upload", request) }}{% endblock %}
+{% block content %}
+<p><a href="/progress/new">{{ tr("choose_member_again", request) }}</a></p>
+<h1>{{ tr("redo_progress" if redo else "progress_upload", request) }} {{ state("edit", tr("state_redo", request)) if redo else state("new", tr("state_new", request)) }}</h1>
+<p class="note">{{ tr("form_help_link", request) }}：<a href="/readme/progress" target="_blank" rel="noopener">{{ tr("progress", request) }}</a></p>
+<p class="lead">{{ member.name }}{% if redo %}・{{ tr("material_number", request) }} <strong>{{ fy }}_{{ "%03d"|format(number) }}</strong>（「{{ redo.title }}」）{% endif %}</p>
+{% if not ready %}<div class="errors"><p>{{ tr("not_ready", request) }}</p></div>{% endif %}
+{% if errors %}<div class="errors"><p>{{ tr("upload_error", request) }}</p><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul>{% endif %}
+
+<div class="notice">
+  <p>{{ tr("final_pptx_only", request) }}</p>
+  <p>{{ tr("progress_source_required", request) }}</p>
+  {% if data_dir_unc %}
+  <p>{{ tr("progress_data_dir_note", request) }}</p>
+  {{ path(data_dir_unc, "data-directory") }}
+  {% endif %}
+  {% if redo %}<p>{{ tr("new_version_kept", request) }}</p>{% endif %}
+</div>
+
+
+<form method="post" action="/progress/new" enctype="multipart/form-data" class="section" data-once>
+  <input type="hidden" name="form_token" value="{{ values.get('form_token') or new_form_token() }}">
+  <input type="hidden" name="member_id" value="{{ member.id }}">
+  {% if redo %}<input type="hidden" name="redo_id" value="{{ redo.id }}">{% endif %}
+  {% if not redo %}<div class="field">
+    <label class="label" for="number">{{ tr("material_number", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    <span class="hint">{{ tr("number_short_note", request) }}</span>
+    <select id="number" name="number" required>
+      {% for n in number_choices %}<option value="{{ n }}" {% if n == number %}selected{% endif %}>{{ fy }}_{{ "%03d"|format(n) }}{% if n == next_number %}（{{ tr("next_sequence", request) }}）{% endif %}</option>{% endfor %}
+    </select>
+  </div>{% endif %}
+  <div class="field">
+    <label class="label" for="pptx">{{ tr("final_file", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    <span class="hint">{{ tr("progress_file_hint", request) }} <code>{{ tr("progress_name_pattern", request) }}</code>{% if suggested %}{{ tr("eg_open", request) }}<code id="suggested">{{ suggested }}</code>{{ tr("eg_close", request) }}{% endif %}</span>
+    <input id="pptx" type="file" name="pptx" accept=".pptx,.ppt,.pdf" required
+           data-name-check="progress" {% if redo %}data-number="{{ number }}" data-target="progress:{{ redo.id }}"{% endif %} data-fy="{{ fy }}" data-name="{{ suggested.split('_')[1] if suggested else '' }}" data-used="{{ used_numbers|join(',') }}">
+    <p id="pptx-check" class="hint" aria-live="polite"></p>
+    <span class="hint"><a href="{{ documents_link }}">{{ tr("get_template", request) }}</a></span>
+  </div>
+  <div class="field">
+    <label class="label" for="source_data">{{ tr("source_data", request) }} {% if redo %}<span class="opt">{{ tr("optional", request) }}</span>{% else %}<span class="req">{{ tr("required", request) }}</span>{% endif %}</label>
+    <span class="hint">{{ tr("progress_source_input_note", request) }}</span>
+    <span class="hint">{{ tr("progress_upload_limit_note", request).format(
+      max_files=upload_limits.max_files,
+      max_file_bytes=upload_limits.max_file_bytes|filesizeformat,
+      max_total_bytes=upload_limits.max_total_bytes|filesizeformat) }}</span>
+    <input id="source_data" type="file" name="source_data" multiple {% if not redo %}required{% endif %} data-folders data-max-files="{{ upload_limits.max_files - 1 }}">
+    {% if not redo %}<div class="radios"><label><input type="checkbox" id="source_later" name="source_later" value="1" {% if values.source_later %}checked{% endif %}> {{ tr("source_later", request) }}</label></div>
+    <span class="hint">{{ tr("source_later_note", request) }}</span>{% endif %}
+  </div>
+  <div class="field">
+    <label class="label" for="title">{{ tr("progress_title", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    <span class="hint">{{ tr("title_note", request) }}</span>
+    <input id="title" type="text" name="title" value="{{ values.title }}" required>
+  </div>
+  <div class="field">
+    <label class="label" for="meeting_date">{{ tr("meeting_date", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    {% if not redo %}<span class="hint">{{ tr("date_note", request) }}</span>{% endif %}
+    <input id="meeting_date" type="date" name="meeting_date" value="{{ values.meeting_date }}" required>
+  </div>
+  <div class="field">
+    <label class="label" for="prev_id">{{ tr("previous_material", request) }} <span class="opt">{{ tr("optional", request) }}</span></label>
+    <span class="hint">{{ tr("previous_note", request) }}</span>
+    <select id="prev_id" name="prev_id">
+      <option value="">{{ tr("no_previous_material", request) }}</option>
+      {% for x in previous if not redo or x.id != redo.id %}<option value="{{ x.id }}" {% if values.prev_id == x.id|string %}selected{% endif %}>{{ code(x) }} {{ x.title }}</option>{% endfor %}
+    </select>
+  </div>
+  <details class="field" {% if values.coauthors %}open{% endif %}>
+    <summary class="label">{{ tr("coauthors", request) }} <span class="opt">{{ tr("optional", request) }}</span></summary>
+    <span class="hint">{{ tr("coauthors_note", request) }}</span>
+    <div class="radios">
+      {% for m in others %}<label><input type="checkbox" name="coauthors" value="{{ m.id }}" {% if m.id in values.coauthors %}checked{% endif %}> {{ m.name }}</label>{% endfor %}
+    </div>
+  </details>
+  <div class="actions"><button type="submit" class="primary">{{ tr("upload_again" if redo else "upload", request) }}</button></div>
+</form>
+<dialog id="title-dialog" class="confirm" aria-labelledby="title-dialog-q">
+  <p id="title-dialog-q"></p>
+  <p class="proposed" id="title-dialog-text"></p>
+  <div class="actions">
+    <button type="button" class="primary" value="use">{{ tr("use_this_title", request) }}</button>
+    <button type="button" class="secondary" value="keep">{{ tr("write_title_myself", request) }}</button>
+  </div>
+</dialog>
+<script id="progress-member" type="application/json">{{ {"id": member.id, "name": member.name}|tojson }}</script>
+<script src="{{ asset("progress.js") }}"></script>
+{% endblock %}

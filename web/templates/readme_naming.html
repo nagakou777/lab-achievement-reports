@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_naming_rules.html" import rules, words as word_list, help as naming_help %}
+{% set en = (lang == "en") %}
+{% block title %}{{ "File naming rules" if en else "ファイル名のルール" }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="/readme">{{ tr("user_guide", request) }}</a> &gt; {{ "File naming rules" if en else "ファイル名のルール" }}</p>
+<h1>{{ "File naming rules" if en else "ファイル名のルール" }}</h1>
+<p class="note"><a href="/readme/naming/wizard">{{ "Answer a few questions and get the file name" if en else "質問に答えて、付けるファイル名を作る" }}</a></p>
+<p class="lead">{{ "One rule for progress reports, conference materials, trip reports and theses. The system accepts files named by these rules. This page is always the latest; the PDF for handing out is made from it." if en else "進捗資料・学会の資料・出張報告・卒論修論に共通のルールです。業績報告システムは、この規則のファイル名の資料を受け付けます。このページが常に最新の規則で、配布用のPDFもここから作ります。" }}</p>
+<p class="no-print"><a class="button secondary" href="/readme/naming.pdf?lang={{ 'en' if en else 'ja' }}">{{ "Download the PDF (latest)" if en else "PDFをダウンロード（今の規則）" }}</a></p>
+{{ rules(en) }}
+<h2>{{ "Category A words for conferences and journals" if en else "学会・研究会・論文誌の区分Aの語" }}</h2>
+{{ word_list(words, en, venue_label) }}
+{{ naming_help(en) }}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}集計{% endblock %}
+{% block content %}
+<h1>集計</h1>
+<p class="note">年度は4月〜翌3月。数字を押すと、その報告の一覧が出ます（そこからCSVにも出せます）。</p>
+{% if years %}
+<h2>年度×種類</h2>
+<div class="scroll">
+<table class="counts">
+  <tr><th>年度</th>{% for code, name in categories %}<th title="{{ name }}">{{ name.split("（")[0] }}</th>{% endfor %}<th>計</th></tr>
+  {% for y in years %}{% set ns = namespace(sum=0) %}
+  <tr><td><a href="/stats?fy={{ y }}">{{ y }}</a></td>
+    {% for code, name in categories %}{% set n = by_year.get((y, code), 0) %}{% set ns.sum = ns.sum + n %}
+    <td>{% if n %}<a href="/reports?fy={{ y }}&category={{ code }}">{{ n }}</a>{% endif %}</td>{% endfor %}
+    <td><a href="/reports?fy={{ y }}">{{ ns.sum }}</a></td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>{{ fy }}年度の人×種類</h2>
+<form method="get" class="inline-form">
+  <label>年度 <select name="fy" onchange="this.form.submit()">
+    {% for y in years %}<option value="{{ y }}" {% if y == fy %}selected{% endif %}>{{ y }}年度</option>{% endfor %}
+  </select></label>
+</form>
+<p class="note">報告した人だけでなく、著者・発明者・受賞者の欄で選ばれた人（共著）も数えます。そのため、合計は上の表より多くなります。</p>
+<div class="scroll">
+<table class="counts">
+  <tr><th>人</th>{% for code, name in categories %}<th title="{{ name }}">{{ name.split("（")[0] }}</th>{% endfor %}<th>計</th></tr>
+  {% for p in people %}
+  <tr><td><a href="/members/{{ p.m.id }}">{{ p.m.name }}</a></td>
+    {% for code, name in categories %}{% set n = p.c.get(code, 0) %}
+    <td>{% if n %}<a href="/reports?fy={{ fy }}&category={{ code }}&member={{ p.m.name|urlencode }}">{{ n }}</a>{% endif %}</td>{% endfor %}
+    <td>{{ p.total }}</td></tr>
+  {% else %}<tr><td colspan="{{ categories|length + 2 }}">この年度の報告はありません</td></tr>{% endfor %}
+</table>
+</div>
+{% else %}<p class="hint">まだ報告がありません</p>{% endif %}
+{% endblock %}

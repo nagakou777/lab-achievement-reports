@@ -1,0 +1,12 @@
+{# 項目ごとの「リマインドに載せない」（週1回のまとめたリマインドから外す。2026-10-30）。
+   table: reports・progress・trips、row_id: その行の番号、on: 今載せていないか、
+   start: 載せ始める日（notify.*_remind_from。""＝日付が無く載らない、"-"＝取り込み・修了した人で載らない、none＝すぐ載る）
+   フォームには置かない（皆が付けてしまうので。載せ始める日はデータから決める）。報告の画面で手で付け外しする #}
+{% macro no_remind(table, row_id, on, start=none) %}
+<form method="post" action="/remind/{{ table }}/{{ row_id }}" class="remind-toggle">
+  {% if not on %}<p class="hint">{% if start == "-" %}{{ tr("remind_never", request) }}{% elif start is none or (start and start <= today_iso()) %}{{ tr("remind_now", request) }}{% elif start %}{{ tr("remind_from", request, date=start) }}{% else %}{{ tr("remind_no_date", request) }}{% endif %}</p>{% endif %}
+  <label><input type="checkbox" name="no_remind" value="1" {% if on %}checked{% endif %} onchange="this.form.submit()"> {{ tr("no_remind_label", request) }}</label>
+  <noscript><button type="submit">{{ tr("save", request) }}</button></noscript>
+  <span class="hint">{{ tr("no_remind_note", request) }}</span>
+</form>
+{% endmacro %}

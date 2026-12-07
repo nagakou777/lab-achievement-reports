@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% import "_member_forms.html" as mf with context %}
+{% block title %}{{ tr("edit_member", request) }}：{{ m.name }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="/members">{{ tr("members", request) }}</a> &gt; {{ m.name }}</p>
+<h1>{{ tr("edit_member", request) }}：{{ m.name }}</h1>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+<p class="lead">{% if m.position %}{{ m.position }}{% if m.team %}・{{ m.team }}{% endif %}／{{ m.status }}{% else %}{{ tr("position_unset", request) }}{% endif %}　<a href="/members/{{ m.id }}">{{ tr("open_member_page", request) }}</a></p>
+
+<section class="section">
+<h2>{{ tr("term_change", request) }}</h2>
+{% if terms[m.id] %}{{ mf.history(m) }}{% endif %}
+{{ mf.term_form(m) }}
+</section>
+
+<section class="section">
+<h2>{{ tr("basic_info", request) }}</h2>
+{{ mf.basic_form(m) }}
+</section>
+{% endblock %}

@@ -1,0 +1,6 @@
+.env
+data/
+__pycache__/
+lab.json
+dev/tests/lab_words.local.txt
+.publishdeny.local

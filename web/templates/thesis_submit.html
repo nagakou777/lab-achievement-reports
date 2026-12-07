@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_open.html" import placed_name with context %}
+{% block title %}{{ tr("thesis_title", request) }}{% endblock %}
+{% block content %}
+<p><a href="/">{{ tr("brand", request) }}</a></p>
+<h1>{{ tr("thesis_title", request) }}</h1>
+{% if not ready %}<div class="errors"><p>{{ tr("not_ready", request) }}</p></div>{% endif %}
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>{% endif %}
+{% if done %}<div class="notice">{% if done.name %}<p>{{ tr("thesis_placed", request, name=done.name, member=member.name, folder=done.folder) }}{% if done.original != done.name %}{{ tr("renamed_from", request, name=done.original) }}{% endif %}</p>{% endif %}
+{% if done.data %}<p>{{ tr("thesis_data_placed", request, n=done.data, member=member.name, folder=done.folder) }}</p>{% endif %}</div>{% endif %}
+<div class="notice">
+  <p>{{ tr("thesis_intro", request) }} <code>2026_Taro-Tanaka_BThesis_v2-1.pdf</code>
+  <a href="/readme/naming">{{ tr("naming_rules_title", request) }}</a>　{{ tr("thesis_limit", request, mb=(upload_limits.max_file_bytes / 1048576)|int) }}</p>
+  <p>{{ tr("thesis_slides_note", request) }}<a href="/zip">{{ tr("zip_title", request) }}</a>{{ tr("thesis_slides_note_end", request) }}</p>
+</div>
+<form method="post" action="/thesis" enctype="multipart/form-data" class="section">
+  <div class="field"><label class="label" for="member_id">{{ tr("whose_manuscript", request) }}</label>
+    <select name="member_id" id="member_id" required onchange="location.href='/thesis?member=' + this.value">
+      <option value="">{{ tr("choose", request) }}</option>
+      {% for m in members %}<option value="{{ m.id }}" {% if m.id == member_id %}selected{% endif %}>{{ m.name }}（{{ m.position }}）</option>{% endfor %}
+    </select></div>
+  <div class="field"><label class="label" for="kind">{{ tr("thesis_kind", request) }}</label>
+    <span class="hint">{{ tr("thesis_kind_note", request) }}</span>
+    <select name="kind" id="kind" required>
+      {% for k, label in kinds %}<option value="{{ k }}" {% if k == kind %}selected{% endif %}>{{ tr(label, request) }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><label class="label" for="file">{{ tr("manuscript_file", request) }} <span class="opt">{{ tr("optional", request) }}</span></label>
+    <input type="file" name="file" id="file" accept=".pdf,.docx,.doc" data-name-check="thesis"></div>
+  <div class="field"><label class="label" for="source_data">{{ tr("source_data", request) }} <span class="opt">{{ tr("optional", request) }}</span></label>
+    <span class="hint">{{ tr("thesis_data_note", request) }}</span>
+    <input id="source_data" type="file" name="source_data" multiple data-folders data-max-files="{{ upload_limits.max_files - 1 }}"></div>
+  <button type="submit">{{ tr("place_file", request) }}</button>
+</form>
+{% if member %}
+<h2>{{ tr("drafts_of", request, name=member.name) }}</h2>
+{% if list %}
+<table class="list"><thead><tr><th>{{ tr("folder", request) }}</th><th>{{ tr("file_name", request) }}</th><th>{{ tr("date_time", request) }}</th></tr></thead>
+<tbody>{% for r in list %}<tr><td>{{ r.folder }}</td><td>{{ placed_name(r.name, r.original) }}</td><td>{{ r.created_at }}</td></tr>{% endfor %}</tbody></table>
+{% elif not data_counts %}<p class="hint">{{ tr("not_submitted_yet", request) }}</p>{% endif %}
+{% if data_counts %}<ul>{% for folder, n in data_counts|dictsort %}<li>{{ tr("thesis_data_count", request, folder=folder, n=n) }}</li>{% endfor %}</ul>{% endif %}
+{% endif %}
+{% endblock %}

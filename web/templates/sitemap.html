@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("sitemap", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("sitemap", request) }}</h1>
+<p class="note">{{ tr("sitemap_lead", request) }}</p>
+<p class="note"><a href="/readme">{{ tr("user_guide", request) }}</a>：{{ tr("readme_home_note", request) }}</p>
+<p class="note"><a href="/readme/fields">{{ tr("readme_fields_link", request) }}</a></p>
+<p class="note"><a href="/readme/naming">{{ tr("naming_rules_title", request) }}</a></p>
+<p class="note"><a href="/documents">{{ tr("documents_title", request) }}</a></p>
+
+<h2>{{ tr("submit", request) }}</h2>
+<ul>
+  <li><a href="/progress/new">{{ tr("progress_upload", request) }}</a></li>
+  
+  <li><a href="/progress/new?all_members=1">{{ tr("progress_upload_all_members", request) }}</a></li>
+  <li><a href="/report">{{ tr("report", request) }}</a></li>
+  <li><a href="/zip">{{ tr("zip_title", request) }}</a></li>
+  <li><a href="/thesis">{{ tr("thesis_title", request) }}</a></li>
+  <li><a href="/photos">{{ tr("home_photo_action", request) }}</a></li>
+</ul>
+
+<h2>{{ tr("home_view_heading", request) }}</h2>
+<ul>
+  <li><a href="/progress">{{ tr("progress", request) }}</a></li>
+  <li><a href="/trips">{{ tr("trip", request) }}</a></li>
+  <li><a href="/reports">{{ tr("reports", request) }}</a></li>
+  <li><a href="/photos/events">{{ tr("home_event_photos", request) }}</a></li>
+  <li><a href="/members">{{ tr("members", request) }}</a></li>
+</ul>
+
+<h2>{{ tr("sitemap_output", request) }}</h2>
+<ul>
+  <li><a href="/annual">{{ tr("home_annual_view", request) }}</a></li>
+  <li><a href="/stats">{{ tr("stats", request) }}</a></li>
+  <li><a href="/export/html">{{ tr("home_html_export", request) }}</a></li>
+  <li><a href="/records">{{ tr("export_record", request) }}</a></li>
+</ul>
+
+<h2>{{ tr("admin", request) }}</h2>
+<p><a href="/admin">{{ tr("admin", request) }}</a></p>
+{% endblock %}

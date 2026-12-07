@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  @page { size: A4; margin: 18mm 16mm 16mm;
+    @bottom-left { content: "{{ title }}・書き出し {{ now }}"; font-size: 8pt; color: #666; }
+    @bottom-right { content: counter(page) " / " counter(pages); font-size: 8pt; color: #666; } }
+  body { font-family: "IPAexGothic", sans-serif; font-size: 10pt; line-height: 1.6; color: #1a1a1a; }
+  h1 { font-size: 16pt; margin: 0 0 2mm; }
+  .meta { color: #4d4d4d; margin: 0 0 5mm; }
+  h2 { font-size: 12pt; border-bottom: 1pt solid #0017c1; padding-bottom: 1mm; margin: 7mm 0 3mm; }
+  h3 { font-size: 10.5pt; margin: 4mm 0 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 3mm; font-size: 9pt; }
+  th, td { border: 0.5pt solid #999; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: normal; }
+  td.n { text-align: right; }
+  table.people { font-size: 8pt; }
+  table.people td:first-child { white-space: nowrap; }
+  ol { margin: 0 0 3mm; padding-left: 7mm; }
+  li { margin: 0 0 1mm; }
+  .box { border: 0.5pt solid #bbb; padding: 1.5mm 2.5mm; white-space: pre-wrap; font-size: 9pt; margin: 1mm 0 3mm; }
+  .item { page-break-inside: avoid; }
+  .empty { color: #777; }
+</style>
+</head>
+<body>
+<h1>{{ title }}</h1>
+<p class="meta">業績報告システムから書き出し（{{ now }}）。書き出した時点の記録です。</p>
+
+<table>
+  <tr><th>業績（論文・発表・特許・受賞）</th><td class="n">{{ counts.works }}件</td><th>進捗資料</th><td class="n">{{ counts.progress }}件</td></tr>
+  <tr><th>出張報告</th><td class="n">{{ counts.trips }}件</td><th>学内発表</th><td class="n">{{ counts.internal }}件</td></tr>
+  <tr><th>行事</th><td class="n">{{ counts.events }}件</td><td colspan="2"></td></tr>
+</table>
+
+{% if people %}
+<h2>人ごとの件数</h2>
+<table class="people">
+  <tr><th>氏名</th><th>進捗資料</th>{% for c, name in categories %}<th>{{ name.split("（")[0] }}</th>{% endfor %}</tr>
+  {% for name, c in people %}<tr><td>{{ name }}</td><td class="n">{{ c.P or "" }}</td>{% for code_, _ in categories %}<td class="n">{{ c[code_] or "" }}</td>{% endfor %}</tr>{% endfor %}
+</table>
+{% endif %}
+
+<h2>業績リスト</h2>
+{% for name, entries in works %}
+<h3>{{ name }}（{{ entries|length }}件）</h3>
+<ol>{% for e in entries %}<li>{{ e }}</li>{% endfor %}</ol>
+{% else %}<p class="empty">ありません。</p>{% endfor %}
+{% if internal %}<h3>学内発表（{{ internal|length }}件）</h3>
+<ol>{% for r in internal %}<li>{{ r.event_date }} {{ r.title }}（{{ r.member_name }}）</li>{% endfor %}</ol>{% endif %}
+
+<h2>進捗資料（{{ progress|length }}件）</h2>
+{% if progress %}
+<table>
+  <tr><th>資料番号</th><th>報告会</th>{% if not member %}<th>作成者</th>{% endif %}<th>タイトル</th></tr>
+  {% for p in progress %}<tr><td>{{ code(p) }}</td><td>{{ p.meeting_date }}</td>{% if not member %}<td>{{ p.member_name }}</td>{% endif %}<td>{{ p.title }}</td></tr>{% endfor %}
+</table>
+{% else %}<p class="empty">ありません。</p>{% endif %}
+
+<h2>出張報告（{{ trips|length }}件）</h2>
+{% for r, d in trips %}
+<div class="item">
+  <h3>{{ d.trip_start }}{% if d.trip_end and d.trip_end != d.trip_start %}〜{{ d.trip_end }}{% endif %}　{{ d.trip_place }}{% if not member %}（{{ r.member_name }}）{% endif %}</h3>
+  <p>{{ r.title }}</p>
+</div>
+{% else %}<p class="empty">ありません。</p>{% endfor %}
+{% if trips %}<p class="empty">出張報告の本文（Wordなど）は、各人のフォルダの「出張」にあります。</p>{% endif %}
+
+<h2>行事（{{ events|length }}件）</h2>
+{% if events %}<table><tr><th>日付</th><th>行事</th><th>場所</th></tr>
+{% for e in events %}<tr><td>{{ e.start_date }}</td><td>{{ e.name }}</td><td>{{ e.place }}</td></tr>{% endfor %}</table>
+{% else %}<p class="empty">ありません。</p>{% endif %}
+</body>
+</html>

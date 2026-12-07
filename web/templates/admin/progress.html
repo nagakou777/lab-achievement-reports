@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("progress_delete_title", request) }}{% endblock %}
+{% block guide %}delete{% endblock %}
+{% block admin %}
+<h1>{{ tr("progress_delete_title", request) }}</h1>
+<p class="note">閲覧・修正はログインなしの<a href="/progress">進捗資料</a>からできます。ここで削除しても、DBの行に印が付くだけで、NASのフォルダとファイルは残ります。</p>
+{% include "_fy_select.html" %}
+<div class="scroll">
+<table>
+  <tr><th>資料番号</th><th>氏名</th><th>タイトル</th><th>報告会</th><th></th></tr>
+  {% for p in rows %}
+  <tr><td>{{ code(p) }}</td><td>{{ p.member_name }}</td><td><a href="/progress/{{ p.id }}">{{ p.title }}</a></td><td>{{ p.meeting_date }}</td>
+    <td><form method="post" action="/admin/progress/{{ p.id }}/delete" class="inline" data-msg="「{{ p.title }}」（{{ code(p) }}）を削除しますか？" onsubmit="return confirm(this.dataset.msg)"><button type="submit" class="danger small">{{ tr("delete", request) }}</button></form></td></tr>
+  {% else %}<tr><td colspan="5">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

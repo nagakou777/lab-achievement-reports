@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block admin %}
+<h1>{{ tr("admin", request) }}</h1>
+<p class="lead">{{ tr("admin_lead", request) }}</p>
+
+{% if alerts %}
+<div class="warnings" role="status">
+  <p><strong>{{ tr("admin_alerts", request) }}</strong></p>
+  <ul>{% for text, url in alerts %}<li><a href="{{ url }}">{{ text }}</a></li>{% endfor %}</ul>
+</div>
+{% else %}
+<p class="msg">{{ tr("admin_no_alerts", request) }}</p>
+{% endif %}
+
+{% for title, cards in groups %}
+<h2>{{ title }}</h2>
+<div class="cards">
+  {% for c in cards %}
+  <a class="card" href="{{ c.url }}">
+    <h3>{{ c.title }}</h3>
+    <p>{{ c.note }}</p>
+    {% if c.badge %}<p class="badge">{{ c.badge }}</p>{% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

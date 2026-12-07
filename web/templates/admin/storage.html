@@ -1,0 +1,41 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("storage_title", request) }}{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<h1>{{ tr("storage_title", request) }}</h1>
+<p>このシステムが書き込むのは、ここで用途ごとに選んだフォルダの中だけです。選べるのは <code>{{ root }}</code>（.env の NAS_SMB_BASE_PATH）の中だけです。</p>
+<p>保存先を変えても、すでに保存したファイルは動きません。新しいファイルから新しい保存先に入ります。</p>
+
+<table>
+  <tr><th>用途</th><th>今の保存先</th><th></th></tr>
+  {% for p, label in purposes.items() %}
+  <tr><td>{{ label }}</td><td>{{ folders[p] or "未設定" }}</td>
+    <td>{% if folders[p] %}<form method="post" action="/admin/storage/test" class="inline"><input type="hidden" name="purpose" value="{{ p }}"><button type="submit">試し書き</button></form>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+
+<h2>フォルダを選ぶ</h2>
+{% if error %}<p class="warn">{{ error }}</p>{% endif %}
+<p class="crumbs"><a href="/admin/storage">{{ root }}</a>{% for rel, name in crumbs %} ＞ <a href="/admin/storage?path={{ rel|urlencode }}">{{ name }}</a>{% endfor %}</p>
+<ul class="dirs">
+  {% for d in dirs %}<li><a href="/admin/storage?path={{ ((((path ~ '/') if path else '') ~ d))|urlencode }}">📁 {{ d }}</a></li>
+  {% else %}<li class="hint">（この中にフォルダはありません）</li>{% endfor %}
+</ul>
+
+<form method="post" action="/admin/storage" class="section">
+  <input type="hidden" name="path" value="{{ path }}">
+  <p>今開いているフォルダ：<code>{{ path or "（一番上）" }}</code></p>
+  <div class="field">
+    <label class="label" for="purpose">用途</label>
+    <select id="purpose" name="purpose" required>
+      {% for p, label in purposes.items() %}<option value="{{ p }}" {% if p == purpose %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label class="label" for="new_dir">この中に新しいフォルダを作って使う（任意）</label>
+    <input id="new_dir" type="text" name="new_dir" placeholder="例: 活動写真">
+  </div>
+  <button type="submit" class="primary">この場所に保存</button>
+  <p class="hint">保存する前に、その場所に試し書きをして確かめます。</p>
+</form>
+{% endblock %}

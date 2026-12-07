@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% macro rows(items, category) %}
+<table>
+  <tr><th>{{ tr("readme_fields_question", request) }}</th><th>{{ tr("readme_fields_how", request) }}</th></tr>
+  {% for f in items if f.type != "hidden" %}
+  <tr>
+    <td>{{ field_label(f, request) }} {% if is_required(f, category) %}<span class="req">{{ tr("required", request) }}</span>{% else %}<span class="opt">{{ tr("optional", request) }}</span>{% endif %}</td>
+    <td>
+      {% if f.help %}{% elif f.type == "authors" %}{{ tr("readme_fields_type_authors", request) }} {% elif f.type == "file" %}{{ tr("readme_fields_type_file", request) }} {% elif f.type == "select" %}{{ tr("readme_fields_type_select", request) }} {% endif %}
+      {% if f.options %}（{% for o in f.options %}{{ field_option(o, request) }}{% if not loop.last %}／{% endif %}{% endfor %}）{% endif %}
+      {{ field_help(f, request) }}
+      {% if field_detail(f, request) %}<p class="hint">{{ field_detail(f, request) }}</p>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+</table>
+{% endmacro %}
+{% block title %}{{ tr("readme_fields_title", request) }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="/readme">{{ tr("user_guide", request) }}</a> &gt; <a href="/readme/reports">{{ tr("brand", request) }}</a> &gt; {{ tr("readme_fields_title", request) }}</p>
+<h1>{{ tr("readme_fields_title", request) }}</h1>
+<p class="lead">{{ tr("readme_fields_intro", request) }}</p>
+<ul>{% for code, name in categories %}<li><a href="#cat-{{ code }}">{{ code }}：{{ category_label(code, request) }}</a></li>{% endfor %}</ul>
+
+{% for code, name in categories %}
+<h2 id="cat-{{ code }}">{{ code }}：{{ category_label(code, request) }}</h2>
+{% if code in trip_asked %}<p class="note">{{ tr("readme_fields_trip_question", request) }}</p>{% endif %}
+{{ rows(fields_by_cat[code], code) }}
+{% endfor %}
+
+<h2 id="trip">{{ tr("readme_fields_trip", request) }}</h2>
+<p class="note">{{ tr("readme_fields_trip_g", request) }}</p>
+{{ rows(trip_fields, "B") }}
+<h3>{{ tr("trip_only_heading", request) }}</h3>
+{{ rows(trip_only_fields, "") }}
+
+<h2 id="common">{{ tr("readme_fields_common", request) }}</h2>
+{{ rows(common_end_fields, "B") }}
+{% endblock %}

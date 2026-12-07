@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("event_group", request) }}{% endblock %}
+{% block guide %}delete{% endblock %}
+{% block admin %}
+<h1>{{ tr("event_group", request) }}</h1>
+<p class="note">行事の名前・日付・場所を直せます。直してもNASのフォルダ名は変わりません。</p>
+{% include "_fy_select.html" %}
+{% for e in rows %}
+<details class="section">
+  <summary><strong>{{ e.start_date }}{% if e.end_date and e.end_date != e.start_date %}〜{{ e.end_date }}{% endif %} {{ e.name }}</strong>{% if e.place %}（{{ e.place }}）{% endif %} <a href="/photos/events/{{ e.id }}">写真</a> <span class="hint inline">作成 {{ e.created_by }}</span></summary>
+  <p class="hint"><code>{{ e.folder.split('|')[0] }}/{{ e.folder.split('|')[1] }}</code></p>
+  <form method="post" action="/admin/events/{{ e.id }}/edit" class="member-edit">
+    <label>名前<input type="text" name="name" value="{{ e.name }}" required></label>
+    <label>初日<input type="date" name="start_date" value="{{ e.start_date }}" required></label>
+    <label>最終日<input type="date" name="end_date" value="{{ e.end_date }}"></label>
+    <label>場所<input type="text" name="place" value="{{ e.place }}"></label>
+    <button type="submit">{{ tr("save", request) }}</button>
+  </form>
+</details>
+{% else %}<p>{{ tr("none_yet", request) }}</p>{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("choices_title", request) }}{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<p class="breadcrumbs"><a href="/admin/choices?list={{ list_name|urlencode }}">{{ tr("choices_title", request) }}</a> &gt; 名前の確認</p>
+<h1>名前の確認：{{ label }}</h1>
+<p class="lead">登録した名前を、OpenAlex（学術情報の無料API）と照らした結果です。<strong>一覧は直していません。</strong>「近い名前あり」は誤字や書き方の違いかもしれないので、見比べて、必要なら一覧を直してください。「見つからない」は、国内の研究会やワークショップなど、OpenAlex に載っていないものに多く、誤りとは限りません。</p>
+<table class="list">
+  <thead><tr><th>登録した名前</th><th>結果</th><th>OpenAlex の名前（候補）</th></tr></thead>
+  {% for name, state, candidate in results %}
+  <tr><td>{{ name }}</td><td class="{{ 'ok' if state == 'match' else ('warn' if state == 'close' else '') }}">{{ states[state] }}</td><td>{{ candidate }}</td></tr>
+  {% endfor %}
+</table>
+<p class="note"><a href="/admin/choices?list={{ list_name|urlencode }}">一覧に戻る</a></p>
+{% endblock %}

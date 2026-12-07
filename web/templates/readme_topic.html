@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ c.title }}{% endblock %}
+{% block content %}
+<p class="breadcrumbs"><a href="/readme">{{ tr("user_guide", request) }}</a> &gt; {{ c.title }}</p>
+<h1>{{ c.title }}</h1>
+<p class="lead">{{ c.intro }}</p>
+
+{% if actions %}<p class="guide-actions">{% for href, key, kind in actions %}<a class="button{{ ' secondary' if kind == 'secondary' else '' }}" href="{{ href }}">{{ tr(key, request) }}</a> {% endfor %}</p>{% endif %}
+{% if topic == "reports" %}<p><a href="/readme/fields">{{ tr("readme_fields_link", request) }}</a></p>{% endif %}
+
+<h2>{{ tr("readme_steps_heading", request) }}</h2>
+<ol class="guide-steps">
+  {% for step in c.steps %}<li>{{ step }}</li>{% endfor %}
+</ol>
+
+<h2>{{ tr("readme_notes_heading", request) }}</h2>
+<ul class="guide-notes">
+  {% for note in c.notes %}<li>{{ note }}</li>{% endfor %}
+</ul>
+
+{% if links %}
+<h2>{{ tr("readme_links_heading", request) }}</h2>
+<p class="guide-actions">{% for href, key in links %}<a class="button {{ '' if loop.first else 'secondary' }}" href="{{ href }}">{{ tr(key, request) }}</a> {% endfor %}</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("already_received", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("twice_heading", request, what=loc(what, request)) }}</h1>
+<div class="notice">
+  <p>{{ tr("twice_note", request) }}<strong>{{ tr("twice_saved_once", request) }}</strong>{{ tr("twice_note_end", request) }}</p>
+  {% if url %}<p><a class="button" href="{{ url }}">{{ tr("see_saved", request) }}</a></p>
+  {% else %}<p>{{ tr("twice_wait", request) }}</p>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "admin/base.html" %}
+{% from "_path.html" import path with context %}
+{% block page %}{{ tr("research_admin_title", request) }}{% endblock %}
+{% block guide %}leave{% endblock %}
+{% block admin %}
+<h1>{{ tr("research_admin_title", request) }}</h1>
+{% if not root %}<div class="errors"><p>研究データのフォルダがまだ決まっていません。<a href="/admin/storage?purpose=research">NASのフォルダ</a>で選んでください。</p></div>{% endif %}
+<p class="note">研究データは、人ごとに <code>{{ root or "（研究データのフォルダ）" }}/{{ active_dir }}/&lt;氏名&gt;/</code> に集めます。メンバー表で在籍中の人を保存すると作られます。</p>
+<div class="notice">
+  <p><strong>研究室を出る人のフォルダは、人がエクスプローラーで移します</strong>（システムはNASのファイルを移したり消したりしません）。</p>
+  <ol>
+    <li>人のページの「研究データ」で、そろっているかを確かめる（必要なら「記録をNASに書き出す」）。</li>
+    <li>下に出る「移す前」のフォルダを、「移した先」にエクスプローラーで移す（フォルダごと切り取り→貼り付け）。</li>
+    <li>「移したことを反映」を押す（システムの記録を、移した先に付け直す）。</li>
+  </ol>
+</div>
+{% for x in rows if x.to_move %}
+<section class="data-box">
+  <h2>{{ x.m.name }}（{{ x.m.status }}）</h2>
+  <p>移す前</p>{{ path(x.from_unc, "from-" ~ x.m.id) }}
+  <p>移した先</p>{{ path(x.to_unc, "to-" ~ x.m.id) }}
+  <form method="post" action="/admin/research/{{ x.m.id }}/moved" class="inline-move">
+    {% set grad = folder_name("graduated").split("{year}") %}{{ grad[0] }}<input type="text" name="fy" value="{{ x.fy }}" inputmode="numeric" aria-label="年度" class="year-input">{{ grad[1] if grad|length > 1 else "" }}に移した
+    <button type="submit" class="primary small">移したことを反映</button>
+  </form>
+  <p class="hint">年度を変えたときは、移した先の名前も合わせてください（{{ folder_name("graduated", x.fy) }} → 入れた年度）。</p>
+</section>
+{% endfor %}
+<h2>在籍中の人と、フォルダを移していない人</h2>
+<div class="scroll">
+<table>
+  <tr><th>氏名</th><th>在籍状況</th><th>フォルダ</th><th></th></tr>
+  {% for x in rows %}
+  <tr><td><a href="/members/{{ x.m.id }}">{{ x.m.name }}</a></td><td>{{ x.m.status }}</td><td>{{ x.rel or "（まだない）" }}</td>
+    <td>{% if not x.rel and root %}<form method="post" action="/admin/research/{{ x.m.id }}/create" class="inline"><button type="submit" class="secondary small">作る</button></form>
+        {% elif x.rel %}<a href="/members/{{ x.m.id }}/relink">場所を付け直す</a>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% if moved %}
+<h2>移し終えた人</h2>
+{% for year, xs in moved %}
+<details class="section"><summary>{{ year }}（{{ xs|length }}人）</summary>
+<ul>{% for x in xs %}<li><a href="/members/{{ x.m.id }}">{{ x.m.name }}</a>：{{ x.rel }} <a href="/members/{{ x.m.id }}/relink">場所を付け直す</a></li>{% endfor %}</ul>
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}

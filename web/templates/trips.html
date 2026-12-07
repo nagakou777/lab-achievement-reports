@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_badge.html" import chip, state with context %}
+{% block title %}{{ tr("trip", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("trip", request) }}</h1>
+<p class="actions-row"><a class="button" href="/report">{{ tr("submit_with_talk", request) }}</a><a class="button secondary" href="/report?category=G">{{ tr("new_trip_only", request) }}</a></p>
+<p class="note">{{ tr("trips_note", request) }}</p>
+<form method="get" class="inline-form">
+  <label>{{ tr("fiscal_year", request) }} <select name="fy" onchange="this.form.submit()"><option value="">{{ tr("all", request) }}</option>{% for y in years %}<option value="{{ y }}" {% if y == fy %}selected{% endif %}>{{ tr("fy_label", request, y=y) }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">{{ tr("display", request) }}</button></noscript>
+</form>
+<p>{{ rows|length }} {{ tr("result_count", request) }}</p>
+<div class="scroll">
+<table>
+  <tr><th>{{ tr("period", request) }}</th><th>{{ tr("reporter", request) }}</th><th>{{ tr("destination", request) }}</th><th>{{ tr("talk_or_purpose", request) }}</th><th>{{ tr("trip_report", request) }}</th></tr>
+  {% for t in rows %}
+  <tr><td>{{ t.start }}{% if t.end and t.end != t.start %}〜{{ t.end }}{% endif %}</td>
+    <td>{% if t.member_name in member_ids %}<a href="/members/{{ member_ids[t.member_name] }}">{{ t.member_name }}</a>{% else %}{{ t.member_name }}{% endif %}</td>
+    <td>{{ t.d.trip_place }}</td>
+    <td>{% for r in t.reports %}<div><a href="/reports/{{ r.id }}">{{ r.title or tr("no_title", request) }}</a> {{ chip(r.category) }}</div>
+        {% else %}{{ t.d.purpose }} {{ chip("G") }}{% if t.d.trip_kind %} <span class="hint inline">{{ t.d.trip_kind }}</span>{% endif %}{% endfor %}
+</td>
+    <td><a class="button secondary small" href="/trips/{{ t.id }}">{{ tr("open", request) }}</a></td></tr>
+  {% else %}<tr><td colspan="5">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{# ファイル名の規則の本文。画面（readme_naming.html）と配布用のPDF（naming_pdf.html）の両方がここを読む。
+   規則を直すときはここだけを直す（読み取りの決まりは rules/filename_rule.py。合わせて直す）。
+   rules(en)：1ページ目（つくり・例外・例・フォルダ）。words(...)：区分Aの語の一覧（管理画面の一覧＝DBから）。help(en)：違うとき・分からないとき #}
+
+{% macro rules(en) %}
+{% set w = example_word() %}{# 例の学会の語：区分Aの一覧の国内の学会の最初の語 #}
+{% if en %}
+<h2>Structure of a file name</h2>
+<p class="pattern"><code>Year_Given-Family_CategoryA[_CategoryB][_CategoryC](Revision)</code> <small>.extension</small></p>
+<h2>Category A, B, C and the other parts</h2>
+<table class="list rules"><thead><tr><th>Part</th><th>What to write</th></tr></thead><tbody>
+<tr><td>Year, Given-Family</td><td>Year: four digits. Given name and family name in letters, joined by <code>-</code> (<strong>only the first letter capitalized</strong>)</td></tr>
+<tr><td>Category A (required)</td><td>What the material is
+<ul>
+<li>Progress report: the report number only</li>
+<li>Conference: the word for the conference (list of category A words)</li>
+<li>Thesis (manuscript and talk): <code>BThesis</code> / <code>MThesis</code> / <code>DThesis</code></li>
+<li><strong>Talk inside the laboratory: <code>LabSeminar</code></strong></li>
+<li><strong>Trip report: the conference (otherwise the content)</strong></li>
+<li><strong>Other: a name describing the content</strong></li>
+</ul></td></tr>
+<tr><td>Category B</td><td>The kind of material when it is not a manuscript (these words only)
+<ul>
+<li><code>slide</code>: <strong>presentation slides</strong></li>
+<li><code>poster</code>: <strong>poster</strong></li>
+<li><code>report</code>: <strong>trip report, etc.</strong></li>
+<li><code>data</code>: <strong>data</strong></li>
+</ul></td></tr>
+<tr><td>Category C (optional)</td><td>A free memo (e.g. midterm or final, a rehearsal version)</td></tr>
+<tr><td>Revision</td><td>The first version is <code>(0)</code>; <strong>add 1 each time</strong></td></tr>
+</tbody></table>
+<p>Use only half-width letters, digits, <code>-</code> and <code>_</code>. <strong>No Japanese characters or spaces; use “<code>(</code>” only for the revision.</strong></p>
+<div class="exceptions"><p class="box-title">Exceptions</p>
+<ul>
+<li><strong>Thesis manuscripts</strong>: the revision is <code>_vX-Y</code> (X = draft number, Y = corrections in that draft) instead of <code>(0)</code>, because each draft goes back and forth with the supervisor</li>
+<li><strong>Manuscripts</strong> (papers, proceedings, theses) have no category B. <strong>Everything else always has category B</strong></li>
+<li><strong>Progress reports</strong> have the number only as category A (no category B or C): <code>Year_Given-Family_Number(Revision)</code></li>
+<li>Category C is not read by the system. Do not use category B words in it</li>
+</ul></div>
+<h2>Examples</h2>
+<table class="list examples"><thead><tr><th>Material</th><th>File name</th><th>Parts</th></tr></thead><tbody>
+<tr><td>Progress report</td><td><code>2026_Taro-Tanaka_003(0).pptx</code></td><td>A = number</td></tr>
+<tr><td>Conference paper (manuscript)</td><td><code>2026_Taro-Tanaka_{{ w }}(0).pdf</code></td><td>A = conference</td></tr>
+<tr><td>Conference slides</td><td><code>2026_Taro-Tanaka_{{ w }}_slide(1).pptx</code></td><td>A = conference, B = <code>slide</code></td></tr>
+<tr><td>Talk inside the laboratory</td><td><code>2026_Taro-Tanaka_LabSeminar_slide(0).pptx</code></td><td>A = <code>LabSeminar</code>, B = <code>slide</code></td></tr>
+<tr><td>Thesis manuscript (exception)</td><td><code>2026_Taro-Tanaka_BThesis_v2-1.pdf</code></td><td>Revision = draft 2, correction 1</td></tr>
+<tr><td>Thesis presentation</td><td><code>2026_Taro-Tanaka_BThesis_slide_midterm(0).pptx</code></td><td>B = <code>slide</code>, C = <code>midterm</code></td></tr>
+<tr><td>Trip report</td><td><code>2026_Taro-Tanaka_{{ w }}_report(0).docx</code></td><td>A = conference, B = <code>report</code></td></tr>
+</tbody></table>
+<h2>Folders and photos</h2>
+<p>Folders are <strong>the ones the system creates</strong>. Photo file names are free.</p>
+{% else %}
+<h2>ファイル名のつくり</h2>
+<p class="pattern"><code>年_名前-苗字_区分A[_区分B][_区分C](版)</code> <small>.拡張子</small></p>
+<h2>区分A・区分B・区分C などの説明</h2>
+<table class="list rules"><thead><tr><th>項目</th><th>何を書くか</th></tr></thead><tbody>
+<tr><td>年・名前-苗字</td><td>年は西暦4桁。名前と苗字は英字で、間は <code>-</code>（<strong>先頭だけ大文字</strong>）</td></tr>
+<tr><td>区分A（必ず書く）</td><td>何の資料かを書く
+<ul>
+<li>進捗資料：資料番号のみ</li>
+<li>学会発表：学会名（区分Aの語の一覧）</li>
+<li>卒論・修論・博論（原稿・発表とも）：<code>BThesis</code>・<code>MThesis</code>・<code>DThesis</code></li>
+<li><strong>研究室内の発表：<code>LabSeminar</code></strong></li>
+<li><strong>出張報告：学会名（学会以外は内容）</strong></li>
+<li><strong>その他：内容に合わせた名前</strong></li>
+</ul></td></tr>
+<tr><td>区分B</td><td>原稿以外のときの資料の形（使える語）
+<ul>
+<li><code>slide</code>：<strong>発表スライド</strong></li>
+<li><code>poster</code>：<strong>ポスター</strong></li>
+<li><code>report</code>：<strong>出張報告など</strong></li>
+<li><code>data</code>：<strong>データ</strong></li>
+</ul></td></tr>
+<tr><td>区分C（任意）</td><td>自由なメモ（例：中間・最終の区別、練習用の版など）</td></tr>
+<tr><td>版</td><td>初版は <code>(0)</code>、<strong>直すたびに +1</strong></td></tr>
+</tbody></table>
+<p>使う文字は半角英数字と <code>-</code>・<code>_</code>。<strong>日本語・空白は使わず、「<code>(</code>」は版の印にだけ使います。</strong></p>
+<div class="exceptions"><p class="box-title">例外</p>
+<ul>
+<li><strong>卒論・修論・博論の原稿</strong>：版は <code>(0)</code> でなく <code>_vX-Y</code>（X＝第何稿、Y＝稿内の修正回数）。稿ごとに指導教員とやりとりし、版の管理が細かいため</li>
+<li><strong>原稿</strong>（論文・予稿・卒論など）は区分Bを書かない。<strong>原稿以外は区分Bを必ず付ける</strong></li>
+<li><strong>進捗資料</strong>は区分Aの番号だけ（区分B・区分Cは付けない）。<code>年_名前-苗字_番号(版)</code> の形</li>
+<li>区分Cはシステムの判定（読み取り）に使わない。区分Bの語は使わない</li>
+</ul></div>
+<h2>具体例</h2>
+<table class="list examples"><thead><tr><th>資料</th><th>ファイル名</th><th>内訳</th></tr></thead><tbody>
+<tr><td>進捗資料</td><td><code>2026_Taro-Tanaka_003(0).pptx</code></td><td>A＝資料番号</td></tr>
+<tr><td>学会の予稿（原稿）</td><td><code>2026_Taro-Tanaka_{{ w }}(0).pdf</code></td><td>A＝学会名</td></tr>
+<tr><td>学会の発表スライド</td><td><code>2026_Taro-Tanaka_{{ w }}_slide(1).pptx</code></td><td>A＝学会名、B＝<code>slide</code></td></tr>
+<tr><td>研究室内の発表</td><td><code>2026_Taro-Tanaka_LabSeminar_slide(0).pptx</code></td><td>A＝<code>LabSeminar</code>、B＝<code>slide</code></td></tr>
+<tr><td>卒論の原稿（例外）</td><td><code>2026_Taro-Tanaka_BThesis_v2-1.pdf</code></td><td>版＝第2稿の1回目</td></tr>
+<tr><td>卒論の発表</td><td><code>2026_Taro-Tanaka_BThesis_slide_midterm(0).pptx</code></td><td>B＝<code>slide</code>、C＝<code>midterm</code></td></tr>
+<tr><td>出張報告</td><td><code>2026_Taro-Tanaka_{{ w }}_report(0).docx</code></td><td>A＝学会名、B＝<code>report</code></td></tr>
+</tbody></table>
+<h2>フォルダ・写真</h2>
+<p>フォルダは<strong>業績報告システムが作るもの</strong>を正とします。写真のファイル名は自由です。</p>
+{% endif %}
+{% endmacro %}
+
+{% macro words(words, en, venue_label) %}
+{% if en %}
+<p>Each conference or journal has a short word, written in lowercase letters, digits and <code>-</code> (no year). This list is the one in the admin screen. If a conference is missing, ask the administrator to add it (until then, it cannot be imported from a Zip).</p>
+{% else %}
+<p>区分Aの語は、学会・論文誌ごとに決めた短い語で、小文字の半角英数字と <code>-</code> で書きます（年は入れません）。この一覧は管理画面の一覧と同じです。表にない学会は、管理者に頼んで一覧に足してもらいます（足すまで、Zipでは取り込めません）。</p>
+{% endif %}
+{% set group_names = {"国内": ("Domestic conferences and workshops" if en else "国内の大会・研究会"), "国際": ("International conferences" if en else "国際会議"), "論文誌": ("Journals" if en else "論文誌")} %}
+<table class="list words"><thead><tr><th>{{ "Name (as in the list)" if en else "名前（一覧の名前）" }}</th><th>{{ "Category A word" if en else "区分Aの語" }}</th></tr></thead><tbody>
+{% for group in ["国内", "国際", "論文誌"] %}{% set items = words|selectattr("group", "equalto", group)|list %}{% if items %}
+<tr class="group"><th colspan="2">{{ group_names[group] }}</th></tr>
+{% for w in items %}<tr><td>{{ venue_label(w.name) }}</td><td><code>{{ w.word }}</code></td></tr>{% endfor %}
+{% endif %}{% endfor %}
+</tbody></table>
+{% endmacro %}
+
+{% macro help(en) %}
+{% if en %}
+<h2>When a name does not follow the rules</h2>
+<ul class="guide-list">
+<li>When you choose a file on a submission screen, the system checks the name. If it does not follow the rules, the reason is shown and you cannot send it as is.</li>
+<li>“Fix the file name” opens questions that build the name; only the name of the chosen file changes (your original file does not).</li>
+<li>The Zip import does not take files that do not follow the rules, files with Category B = <code>data</code>, or a conference word not in the list.</li>
+<li>To make a name from scratch, use “Make a file name” in the user guide.</li>
+</ul>
+{% else %}
+<h2>規則と違うとき・分からないとき</h2>
+<ul class="guide-list">
+<li>提出画面でファイルを選ぶと、規則どおりか確かめます。違うと理由が出て、そのままでは送れません。</li>
+<li>「ファイル名を直す」を押すと、質問に答えて名前を作る画面が開き、選んだファイルの名前だけが直ります（元のファイルは変わりません）。</li>
+<li>Zipの取り込みは、規則に合わないファイル、区分Bが <code>data</code> のもの、一覧にない学会の語を取り込みません。</li>
+<li>付け方が分からないときは、「使い方」の「ファイル名をつくる」でも作れます。</li>
+</ul>
+{% endif %}
+{% endmacro %}

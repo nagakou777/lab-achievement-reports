@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("progress_upload", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("progress_upload", request) }}</h1>
+<p class="remembered" id="remembered-member" hidden>{{ tr("last_chosen_member", request) }}：<a class="button" href="#"></a></p>
+<h2>{{ tr("progress_one_by_one", request) }}</h2>
+<p>{{ tr("progress_choose_member", request) }}</p>
+<ul class="choice-list">
+  {% for m in members %}<li><a href="/progress/new?member={{ m.id }}">{{ m.name }}</a> <span class="hint inline">{{ m.position }}</span></li>
+  {% else %}<li class="hint">{{ tr("progress_no_members", request) }} <a href="/members">{{ tr("members", request) }}</a></li>{% endfor %}
+</ul>
+{% if not all_members %}
+<p class="note"><a href="/progress/new?all_members=1">{{ tr("progress_choose_all_members", request) }}</a></p>
+{% endif %}
+<h2>{{ tr("progress_other_ways", request) }}</h2>
+<div class="cards">
+  <a class="card" href="/zip"><h3>{{ tr("zip_title", request) }}</h3><p>{{ tr("zip_card_note", request) }}</p></a>
+  <a class="card" href="/thesis"><h3>{{ tr("thesis_title", request) }}</h3><p>{{ tr("thesis_card_note", request) }}</p></a>
+</div>
+<script src="{{ asset("progress.js") }}"></script>
+{% endblock %}

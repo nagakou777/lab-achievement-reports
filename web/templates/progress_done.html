@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% from "_open.html" import file_list with context %}
+{% block title %}{{ tr("upload", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("upload_again" if redo else "upload", request) }}</h1>
+<p class="lead">{{ member.name }}・{{ code(p) }}「{{ p.title }}」</p>
+{% if notices %}<div class="warnings"><p>{{ tr("review_points", request) }}</p><ul>{% for n in notices %}<li>{{ loc(n, request) }}</li>{% endfor %}</ul></div>{% endif %}
+
+
+{% set opened = file_links("progress", p.id, "slide", request) %}
+{% if opened %}<h2>{{ tr("submitted_files", request) }}</h2>
+{{ file_list(opened) }}{% endif %}
+<h2>{{ tr("progress_folder", request) }}</h2>
+<p>{{ tr("readme_note", request) }}</p>
+{{ path(unc, "folder") }}
+<p>{{ tr("data_folder_note", request) }}</p>
+{{ path(data_unc, "datafolder") }}
+
+<p><a class="button" href="/progress/{{ p.id }}">{{ tr("progress", request) }}</a>　<a href="/progress/new?member={{ member.id }}">{{ tr("progress_upload", request) }}</a></p>
+
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("choices_title", request) }}{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<h1>{{ tr("choices_title", request) }}</h1>
+<p class="lead">直す一覧を選びます。1行に1つ、上から順に表示されます。研究室の別の場所（Wiki など）にも同じ一覧があれば、合わせて直してください。職位・学年ごとの決まり（進捗資料・論文・年度更新）は「研究室の設定」です。</p>
+<nav class="chips" aria-label="{{ tr('choices_title', request) }}">
+  {% for name, l in lists %}<a href="/admin/choices?list={{ name|urlencode }}" {% if name == current %}aria-current="page"{% endif %}>{{ l }}</a>{% endfor %}
+</nav>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+{% if errors %}<div class="errors"><p>保存しませんでした。</p><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/admin/choices" class="section">
+  <h2>{{ label }}</h2>
+  <input type="hidden" name="list_name" value="{{ current }}">
+  {% if codes is not none %}
+  <p class="muted">学会・雑誌ごとに「区分Aの語」を書きます。研究室のファイル名規則（<code>年_名前-苗字_区分A_…</code>）の区分Aに書く語で、Zipの取り込みが、ファイル名からこの学会の業績・出張を見つけるのに使います。
+    公式の略称を、小文字の半角英数字と <code>-</code> で書きます（例：<code>{{ example_word() }}</code>）。同じ語を複数の行に書いてよい（年違い・別の書き方の名前を同じ学会として扱う）。
+    語が空の学会は、Zipで取り込めません。名前を消した行は削除されます。末尾の空の行に足すと追加できます。</p>
+  <table class="list">
+    <thead><tr><th>名前</th><th>区分Aの語</th></tr></thead>
+    <tbody>
+    {% for value, code in codes + [("", ""), ("", ""), ("", "")] %}
+    <tr>
+      <td><input type="text" name="values" value="{{ value }}" aria-label="名前" style="width:100%"></td>
+      <td><input type="text" name="codes" value="{{ code }}" aria-label="区分Aの語" pattern="[a-z0-9]+(-[a-z0-9]+)*" style="width:100%" autocapitalize="none"></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <textarea name="values" rows="{{ [values|length + 2, 24]|min }}" aria-label="{{ label }}">{{ values|join("\n") }}</textarea>
+  {% endif %}
+  <div class="actions"><button type="submit" class="primary">{{ tr("save", request) }}</button></div>
+</form>
+{% if codes is not none %}
+<form method="get" action="/admin/choices/check" class="section">
+  <input type="hidden" name="list" value="{{ current }}">
+  <p class="muted">登録した名前に誤字や書き方の違いがないかを、OpenAlex（学術情報の無料API）で調べます。送るのは名前だけです（[西暦] などの印は外します）。一覧は自動では直しません。</p>
+  <button type="submit" class="secondary">名前を確かめる</button>
+</form>
+{% endif %}
+{% endblock %}

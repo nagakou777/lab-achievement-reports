@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% from "_open.html" import placed_name with context %}
+{% block page %}提出したファイル{% endblock %}
+{% block guide %}delete{% endblock %}
+{% block admin %}
+<h1>提出したファイル</h1>
+<p class="note">間違えて出したファイルの記録を外します。外しても、DBの行に印が付くだけで、NASのファイルは残ります。<strong>外した記録は戻せません。</strong>出張・進捗資料の画面はNASのフォルダの中身を出すので、NASにある限り出ます（本当に消すときはNASのファイルを消してください）。</p>
+{% include "_fy_select.html" %}
+<div class="scroll">
+<table>
+  <tr><th>出した日時</th><th>氏名</th><th>種類</th><th>ファイル</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.at }}</td><td>{{ r.member }}</td><td>{% if r.url %}<a href="{{ r.url }}">{{ r.purpose }}</a>{% else %}{{ r.purpose }}{% endif %}</td><td>{{ placed_name(r.name, r.original) }}</td>
+    <td><form method="post" action="/admin/files/{{ r.id }}/remove" class="inline" data-msg="「{{ r.name }}」の記録を外しますか？（戻せません。NASのファイルは残ります）" onsubmit="return confirm(this.dataset.msg)"><button type="submit" class="danger small">外す</button></form></td></tr>
+  {% else %}<tr><td colspan="5">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

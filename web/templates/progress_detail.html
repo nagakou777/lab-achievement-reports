@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% from "_open.html" import open_file, app_note with context %}
+{% from "_remind.html" import no_remind with context %}
+{% block title %}{{ p.title }}{% endblock %}
+{% block content %}
+<p><a href="/progress?fy={{ p.fiscal_year }}">{{ tr("back_progress", request) }}</a>　<a href="/members/{{ member.id }}">← {{ member.name }}{{ tr("member_page", request) }}</a></p>
+<h1>{{ p.title }}</h1>
+{% if p.source_later or p.no_remind %}<div class="notice">{% if p.source_later %}<p>{{ tr("source_pending", request) }}<a href="#data">{{ tr("add_source_data", request) }}</a>{{ tr("source_pending_end", request) }}</p>{% endif %}{{ no_remind("progress", p.id, p.no_remind) }}</div>{% endif %}
+<p class="lead">{{ code(p) }}・<a href="/members/{{ member.id }}">{{ member.name }}</a>{% for c in coauthors %}・<a href="/members/{{ c.id }}">{{ c.name }}</a>{{ tr("coauthor_paren", request) }}{% endfor %}・{{ tr("meeting", request) }} {{ p.meeting_date }}</p>
+<p class="actions-row"><a class="button" href="/progress/new?redo={{ p.id }}">{{ tr("upload_revision", request) }}</a><a class="button secondary" href="/progress/{{ p.id }}/edit">{{ tr("edit_title", request) }}</a></p>
+
+<div class="flow">
+  {% if prev %}<p>← {{ tr("previous_material_link", request) }}：<a href="/progress/{{ prev.id }}">{{ code(prev) }} {{ prev.title }}</a></p>{% endif %}
+  {% for n in nexts %}<p>→ {{ tr("next_material_link", request) }}：<a href="/progress/{{ n.id }}">{{ code(n) }} {{ n.title }}</a></p>{% endfor %}
+</div>
+
+<h2>{{ tr("nas_folder", request) }}</h2>
+{{ path(nas.unc, "folder") }}
+{% if nas.missing %}<div class="errors"><p>{{ tr("folder_missing_relink", request) }}</p><p><a class="button secondary" href="/progress/{{ p.id }}/relink">{{ tr("choose_current_location", request) }}</a></p></div>
+{% elif nas.error %}<p class="warn">{{ tr("nas_unreadable_colon", request) }}{{ nas.error }}</p>{% else %}
+<ul class="checks">
+  {% if not p.pptx %}<li class="warn">{{ tr("final_label", request) }}{{ tr("final_not_uploaded", request) }}</li>
+  {% else %}<li class="{{ 'ok' if nas.pptx_ok else 'ng' }}">{{ tr("final_label", request) }}{{ p.pptx }}{% if not nas.pptx_ok %}{{ tr("final_missing", request) }}{% else %}{% for f in file_links("progress", p.id, "slide", request) if f.name == p.pptx %}{% if loop.first %} {{ open_file(f) }}{{ app_note() }}{% endif %}{% endfor %}{% endif %}</li>{% endif %}
+  <li class="{{ 'ok' if nas.data else 'ng' }}">{{ tr("source_label", request) }}{% if nas.data %}{{ tr("n_files", request, n=nas.data|length) }}{% else %}{{ tr("not_registered", request) }}{% endif %}</li>
+  <li class="{{ 'ok' if nas.readme_written else 'ng' }}">README: {% if nas.readme_written %}{{ tr("readme_written", request) }}{% elif nas.readme is none %}{{ tr("none", request) }}{% else %}{{ tr("readme_template_left", request) }}{% endif %}</li>
+  {% if nas.old %}<li class="info"><details class="older"><summary>{{ tr("older_versions", request, n=nas.old|length) }}</summary><p class="hint">{{ tr("old_versions_note", request) }}</p><ul class="files">{% for o in newest_first(nas.old) %}<li>{{ o }}</li>{% endfor %}</ul></details></li>{% endif %}
+</ul>
+<p class="hint">{{ tr("source_location", request) }}</p>
+{{ path(nas.data_unc, "datafolder") }}
+<section id="data" class="section">
+  <h3>{{ tr("add_source_data", request) }}</h3>
+  {% if added %}<p class="ok">{{ tr("source_added_n", request, n=added) }}</p>{% endif %}
+  {% if add_error %}<div class="errors"><p>{{ add_error }}</p></div>{% endif %}
+  <form method="post" action="/progress/{{ p.id }}/data" enctype="multipart/form-data" data-once>
+    <span class="hint">{{ tr("progress_upload_limit_note", request).format(
+      max_files=upload_limits.max_files,
+      max_file_bytes=upload_limits.max_file_bytes|filesizeformat,
+      max_total_bytes=upload_limits.max_total_bytes|filesizeformat) }} {{ tr("large_copy_hint", request) }}</span>
+    <input type="file" name="source_data" multiple required data-folders data-max-files="{{ upload_limits.max_files }}">
+    <div class="actions"><button type="submit" class="primary">{{ tr("upload_source_data", request) }}</button></div>
+  </form>
+</section>
+{% if nas.data %}<details><summary>{{ tr("source_list", request) }}</summary><ul class="files">{% for f in nas.data %}<li>{{ f }}</li>{% endfor %}</ul></details>{% endif %}
+{% if nas.readme %}<details {% if nas.readme_written %}open{% endif %}><summary>{{ tr("readme_contents", request) }}</summary><div class="paper pre">{{ nas.readme }}</div></details>{% endif %}
+{% endif %}
+<p class="note">{{ tr("delete_note", request) }}</p>
+
+{% endblock %}

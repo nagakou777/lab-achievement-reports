@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_field.html" import field with context %}
+{% block title %}{{ tr("edit_trip" if trip else "new_trip_only", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("edit_trip" if trip else "new_trip_only", request) }}</h1>
+{% if not trip %}<p class="note">{{ tr("trip_only_intro", request) }}<a href="/report">{{ tr("trip_only_note_link", request) }}</a>{{ tr("trip_only_note_end", request) }}</p>{% endif %}
+{% if reports %}<p>{{ tr("presentations_label", request) }}{% for r in reports %}<a href="/reports/{{ r.id }}">{{ r.title or tr("no_title", request) }}</a>{% if not loop.last %}{{ tr("list_sep", request) }}{% endif %}{% endfor %}</p>{% endif %}
+{% if warnings %}<div class="warnings"><p>{{ tr("review_points", request) }}</p></div>{% endif %}
+{% if errors %}
+<div class="errors"><p>{{ tr("could_not_submit", request) }}</p><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>
+{% endif %}
+<form method="post" id="trip-form" data-once>
+  <input type="hidden" name="form_token" value="{{ values.get('form_token') or new_form_token() }}">
+  {% if trip %}<input type="hidden" name="loaded_updated_at" value="{{ values.get('loaded_updated_at') or trip.updated_at }}">{% endif %}
+  <fieldset class="section">
+    <legend>{{ tr("trip_report", request) }}</legend>
+    {% if presented %}<p>{{ tr("name", request) }}：{{ values.member_name }}</p>
+    {% else %}
+    <div class="field">
+      <label class="label" for="member_name">{{ tr("name", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+      <select id="member_name" name="member_name" required>
+        <option value="">{{ tr("choose", request) }}</option>
+        {% for m in members %}<option value="{{ m.name }}" {% if values.get('member_name') == m.name %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    {% for f in fields_list if f.key != "note" %}
+      {{ field(f, values, choices, [], f.required) }}
+    {% endfor %}
+    {% for f in fields_list if f.key == "note" %}{{ field(f, values, choices, [], false) }}{% endfor %}
+    {% if not trip %}<p class="hint">{{ tr("trip_files_later", request) }}</p>{% endif %}
+  </fieldset>
+  {% if warnings %}
+  <div class="warnings">
+    <p>{{ tr("review_warning", request) }}</p>
+    <ul>{% for w in warnings %}<li>{{ loc(w, request) }}</li>{% endfor %}</ul>
+    <label><input type="checkbox" name="confirm_warnings" value="{{ warnings_key }}" required> {{ tr("confirmed", request) }}</label>
+  </div>
+  {% endif %}
+  <button type="submit" class="primary">{{ tr("save_edited" if trip else "submit", request) }}</button>
+</form>
+{% endblock %}

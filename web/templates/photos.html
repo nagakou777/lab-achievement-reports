@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("activity_photos", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("home_photo_action", request) }}</h1>
+<p class="note">{{ tr("photo_intro", request) }} <a href="/photos/events">{{ tr("event_list", request) }}</a></p>
+{% if not ready %}<div class="errors"><p>{{ tr("photo_not_ready", request) }}</p></div>{% endif %}
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>{% endif %}
+{% if similar %}
+<div class="warnings">
+  <p>{{ tr("similar_event", request) }}<strong>{{ similar.start_date }}{% if similar.end_date and similar.end_date != similar.start_date %}〜{{ similar.end_date }}{% endif %} {{ similar.name }}{% if similar.place %}（{{ similar.place }}）{% endif %}</strong></p>
+  <p>{{ tr("similar_event_note", request) }}</p>
+</div>
+{% endif %}
+{% set mode = "existing" if similar else values.get("mode", "existing" if events else "new") %}
+{% set chosen = (similar.id|string) if similar else values.get("event_id", "") %}
+<form method="post" enctype="multipart/form-data" id="photo-form" data-once>
+  <input type="hidden" name="form_token" value="{{ values.get('form_token') or new_form_token() }}">
+  <fieldset class="section">
+    <div class="field">
+      <label class="label" for="uploader">{{ tr("uploader", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+      {% if members %}
+      <select id="uploader" name="uploader" required>
+        <option value="">{{ tr("choose", request) }}</option>
+        {% for m in members %}<option value="{{ m.name }}" {% if values.get('uploader') == m.name %}selected{% endif %}>{{ m.name }}</option>{% endfor %}
+      </select>
+      {% else %}<input id="uploader" type="text" name="uploader" value="{{ values.get('uploader', '') }}" required>{% endif %}
+    </div>
+
+    <div class="field">
+      <span class="label">{{ tr("which_event", request) }} <span class="req">{{ tr("required", request) }}</span></span>
+      <div class="radios column">
+        <label><input type="radio" name="mode" value="existing" {% if mode == "existing" %}checked{% endif %} {% if not events %}disabled{% endif %}> {{ tr("existing_event", request) }}</label>
+        <label><input type="radio" name="mode" value="new" {% if mode == "new" %}checked{% endif %}> {{ tr("new_event", request) }}</label>
+      </div>
+    </div>
+
+    <fieldset class="sub" id="existing" {% if mode != "existing" %}hidden disabled{% endif %}>
+      <div class="field">
+        <label class="label" for="event_id">{{ tr("event_recent", request) }}</label>
+        <select id="event_id" name="event_id" required>
+          <option value="">{{ tr("choose", request) }}</option>
+          {% for e in events %}<option value="{{ e.id }}" {% if chosen == e.id|string %}selected{% endif %}>{{ e.start_date }}{% if e.end_date and e.end_date != e.start_date %}〜{{ e.end_date[5:] }}{% endif %} {{ e.name }}{% if e.place %}（{{ e.place }}）{% endif %}</option>{% endfor %}
+        </select>
+      </div>
+    </fieldset>
+
+    <fieldset class="sub" id="new" {% if mode != "new" %}hidden disabled{% endif %}>
+      <div class="field">
+        <label class="label" for="event_name">{{ tr("event_name", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+        <input id="event_name" type="text" name="event_name" value="{{ values.get('event_name', '') }}" placeholder="{{ tr("eg_event", request) }}" required>
+      </div>
+      <div class="field">
+        <label class="label" for="start_date">{{ tr("first_date", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+        <input id="start_date" type="date" name="start_date" value="{{ values.get('start_date', '') }}" required>
+      </div>
+      <div class="field">
+        <label class="label" for="end_date">{{ tr("last_date", request) }}</label>
+        <input id="end_date" type="date" name="end_date" value="{{ values.get('end_date', '') }}">
+      </div>
+      <div class="field">
+        <label class="label" for="place">{{ tr("place", request) }}</label>
+        <input id="place" type="text" name="place" value="{{ values.get('place', '') }}" placeholder="{{ tr("eg_place", request) }}">
+      </div>
+      {% if similar %}
+      <label><input type="checkbox" name="confirm_new" value="{{ similar.id }}"> {{ tr("create_separate_event", request) }}</label>
+      {% endif %}
+    </fieldset>
+
+    <div class="field">
+      <label class="label" for="files">{{ tr("photos", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+      <span class="hint">{{ tr("photo_note", request) }}</span>
+      <input id="files" type="file" name="files" accept="image/*" multiple required data-max="{{ max_photos }}">
+      <span class="hint">{{ tr("photo_max", request, n=max_photos) }}</span>
+    </div>
+    <div class="field">
+      <span class="label">{{ tr("publish_question", request) }} <span class="req">{{ tr("required", request) }}</span></span>
+      <div class="radios column">
+        <label><input type="radio" name="publish" value="ok" {% if values.get('publish') == 'ok' %}checked{% endif %} required> {{ tr("publish_ok", request) }}</label>
+        <label><input type="radio" name="publish" value="ng" {% if values.get('publish') == 'ng' %}checked{% endif %} required> {{ tr("publish_ng", request) }}</label>
+      </div>
+      <span class="hint">{{ tr("publish_note", request) }}</span>
+    </div>
+  </fieldset>
+  <button type="submit" class="primary" {% if not ready %}disabled{% endif %}>{{ tr("upload_photos_button", request) }}</button>
+</form>
+<script>
+  // 「既にある行事に追加する」「新しい行事を作る」で欄を切り替える（隠した欄は送らない・必須にしない）
+  (function () {
+    const form = document.getElementById("photo-form");
+    function update() {
+      const mode = (form.querySelector("input[name=mode]:checked") || {}).value;
+      for (const id of ["existing", "new"]) {
+        const fs = document.getElementById(id);
+        fs.hidden = fs.disabled = mode !== id;
+      }
+    }
+    form.addEventListener("change", update);
+    update();
+    // 上限より多く選んだら、送る前に知らせる（最終的な確認はサーバー側）。
+    // 「外す」・ドラッグ＆ドロップでは change が起きないので、dropzone.js の dz-change でも数え直す
+    // （change だけだと、外して上限以下にしても前の知らせが残り、送れなかった）
+    const files = document.getElementById("files");
+    function check() {
+      const max = Number(files.dataset.max);
+      const over = files.files.length > max;
+      files.setCustomValidity(over ? `一度に上げられる写真は${max}枚までです（${files.files.length}枚選ばれています）。` : "");
+      if (over) files.reportValidity();
+    }
+    files.addEventListener("change", check);
+    files.addEventListener("dz-change", check);
+  })();
+</script>
+{% endblock %}

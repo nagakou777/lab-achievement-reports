@@ -1,0 +1,131 @@
+{% extends "base_embed.html" if embed else "base.html" %}
+{% set en = (lang == "en") %}
+{% block title %}{{ "Make a file name" if en else "ファイル名をつくる" }}{% endblock %}
+{% block content %}
+{% if not embed %}<div id="w-head">
+<p class="breadcrumbs"><a href="/readme/naming">{{ "File naming rules" if en else "ファイル名のルール" }}</a> &gt; {{ "Make a file name" if en else "ファイル名をつくる" }}</p>
+<h1>{{ "Make a file name" if en else "ファイル名をつくる" }}</h1>
+<p class="lead">{{ "Answer the questions in order. The file name to use is shown at the bottom." if en else "上から順に答えると、付けるファイル名が一番下に出ます。" }}</p>
+</div>{% endif %}
+<div class="section" id="wz">
+  <div class="field"><label class="label" for="w-kind">1. {{ "What is the material?" if en else "何の資料ですか" }}</label>
+    <select id="w-kind">
+      <option value="">{{ "Choose" if en else "選んでください" }}</option>
+      <option value="progress">{{ "Progress report" if en else "進捗資料" }}</option>
+      <option value="conf-ms">{{ "Conference / journal: paper or proceedings (manuscript)" if en else "学会・論文誌：論文・予稿（原稿）" }}</option>
+      <option value="conf-slide">{{ "Conference: presentation slides" if en else "学会：発表スライド" }}</option>
+      <option value="conf-poster">{{ "Conference: poster" if en else "学会：ポスター" }}</option>
+      <option value="trip">{{ "Trip report" if en else "出張報告" }}</option>
+      <option value="thesis-ms">{{ "Thesis manuscript (graduation / master's / doctoral)" if en else "卒論・修論・博論の原稿" }}</option>
+      <option value="thesis-slide">{{ "Thesis presentation slides" if en else "卒論・修論・博論の発表スライド" }}</option>
+      <option value="lab">{{ "Talk inside the laboratory" if en else "研究室内の発表" }}</option>
+    </select></div>
+  <div class="field" id="q-year"><label class="label" for="w-year">2. {{ "Year (four digits)" if en else "年（西暦4桁）" }}</label>
+    <input type="number" id="w-year" min="2000" max="2100" style="width:7em"></div>
+  <div class="field" id="q-name"><label class="label" for="w-member">3. {{ "Name" if en else "名前" }}</label>
+    <select id="w-member"><option value="">{{ "Choose (or type below)" if en else "選んでください（下に直接書いてもよい）" }}</option>
+      {% for m in members %}<option value="{{ m.name_en }}">{{ m.name }}</option>{% endfor %}</select>
+    <input type="text" id="w-name" placeholder="Taro-Tanaka" style="width:14em">
+    <span class="hint">{{ "Given name-Family name in letters, e.g. Taro-Tanaka" if en else "英字で 名前-苗字（例：Taro-Tanaka）" }}</span></div>
+  <div class="field" id="q-number"><label class="label" for="w-number">4. {{ "Report number" if en else "資料番号" }}</label>
+    <input type="number" id="w-number" min="1" max="999" style="width:7em"></div>
+  <div class="field" id="q-conf"><label class="label" for="w-conf">4. {{ "Conference / journal" if en else "学会・研究会・論文誌" }}</label>
+    <select id="w-conf"><option value="">{{ "Choose" if en else "選んでください" }}</option>
+      {% for w in words %}<option value="{{ w.word }}">{{ w.name }}</option>{% endfor %}</select>
+    <span class="hint">{{ "If it is not in the list, ask the administrator to add it." if en else "一覧にない学会は、管理者に追加を頼んでください。" }}</span></div>
+  <div class="field" id="q-thesis"><label class="label" for="w-thesis">4. {{ "Which thesis?" if en else "どの論文ですか" }}</label>
+    <select id="w-thesis"><option value="BThesis">{{ "Graduation (BThesis)" if en else "卒論（BThesis）" }}</option>
+      <option value="MThesis">{{ "Master's (MThesis)" if en else "修論（MThesis）" }}</option>
+      <option value="DThesis">{{ "Doctoral (DThesis)" if en else "博論（DThesis）" }}</option></select></div>
+  <div class="field" id="q-memo"><label class="label" for="w-memo">5. {{ "Optional label (Category C)" if en else "メモ（区分C。なくてよい）" }}</label>
+    <input type="text" id="w-memo" placeholder="midterm" style="width:14em">
+    <span class="hint">{{ "Letters, digits and - only. Not used by the system." if en else "半角英数字と - だけ（例：midterm）。システムは使いません。" }}</span></div>
+  <div class="field" id="q-rev"><label class="label" for="w-rev">6. {{ "Revision" if en else "版" }}</label>
+    <input type="number" id="w-rev" min="0" value="0" style="width:5em" title="(n)">
+    <span id="w-draft" hidden>v<input type="number" id="w-x" min="1" value="1" style="width:4em">-<input type="number" id="w-y" min="0" value="0" style="width:4em"></span>
+    <span class="hint" id="w-revhint"></span></div>
+  <div class="field"><label class="label" for="w-ext">{{ "File type" if en else "ファイルの形式" }}</label>
+    <select id="w-ext"><option>pptx</option><option>pdf</option><option>docx</option><option>xlsx</option><option>ppt</option><option>doc</option><option>xls</option></select></div>
+  <div id="w-result">
+  <h2>{{ "File name" if en else "付けるファイル名" }}</h2>
+  <p><code id="w-out" style="font-size:1.1em"></code> <button type="button" id="w-copy">{{ "Copy" if en else "コピー" }}</button> <span id="w-msg" class="hint"></span></p>
+  <p class="hint" id="w-where"></p>
+  <p id="w-embed" hidden><button type="button" class="primary" id="w-use">{{ "Use this file name" if en else "このファイル名にする" }}</button></p>
+  <ul class="errors" id="w-err" hidden></ul>
+  </div>
+</div>
+<script>
+(function () {
+  var EN = {{ 'true' if en else 'false' }};
+  var $ = function (id) { return document.getElementById(id); };
+  $("w-year").value = new Date().getFullYear();
+  var show = function (id, on) { $(id).hidden = !on; };
+  function titleCase(s) { return s.split("-").map(function (p) { return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p; }).join("-"); }
+  $("w-member").addEventListener("change", function () { if (this.value) { $("w-name").value = titleCase(this.value.trim().replace(/\s+/g, "-")); update(); } });
+  var KINDS = {
+    "progress": {a: "number", b: "", ext: "pptx", where: ["進捗資料は「資料をZipでまとめて登録」か、進捗資料の登録画面から出します。", "Submit it from the Zip import or the progress registration page."]},
+    "conf-ms": {a: "conf", b: "", ext: "pdf", where: ["先に業績の登録を済ませ、Zipで足します。", "Register the achievement first, then add the file with the Zip import."]},
+    "conf-slide": {a: "conf", b: "slide", ext: "pptx", where: ["先に業績の登録を済ませ、Zipで足します。", "Register the achievement first, then add the file with the Zip import."]},
+    "conf-poster": {a: "conf", b: "poster", ext: "pdf", where: ["先に業績の登録を済ませ、Zipで足します。", "Register the achievement first, then add the file with the Zip import."]},
+    "trip": {a: "conf", b: "report", ext: "docx", where: ["先に出張を登録し、Zipで足します。", "Register the trip first, then add the file with the Zip import."]},
+    "thesis-ms": {a: "thesis", b: "", ext: "pdf", draft: true, where: ["「卒論・修論・博論の原稿を出す」ページから1本ずつ出します。", "Submit one at a time from the thesis submission page (/thesis)."]},
+    "thesis-slide": {a: "thesis", b: "slide", ext: "pptx", where: ["「I：学内発表」の業績を登録してから、Zipで足します。", "Register an internal-talk (I) achievement first, then add it with the Zip import."]},
+    "lab": {a: "", b: "slide", ext: "pptx", fixedA: "LabSeminar", where: ["「I：学内発表」の業績を登録してから、Zipで足します。", "Register an internal-talk (I) achievement first, then add it with the Zip import."]}
+  };
+  function update() {
+    var k = KINDS[$("w-kind").value], errs = [];
+    ["q-year", "q-name", "q-number", "q-conf", "q-thesis", "q-memo", "q-rev"].forEach(function (id) { show(id, !!k); });
+    if (!k) { $("w-out").textContent = ""; show("w-err", false); if ($("w-where")) $("w-where").textContent = ""; return; }
+    show("q-number", k.a === "number"); show("q-conf", k.a === "conf"); show("q-thesis", k.a === "thesis");
+    show("q-memo", k.a !== "number");
+    $("w-draft").hidden = !k.draft; $("w-rev").hidden = !!k.draft;
+    $("w-revhint").textContent = k.draft ? (EN ? "X = draft number, Y = corrections in that draft" : "X＝第何稿、Y＝稿内の修正回数") : (EN ? "The first version is 0; add 1 each time you revise" : "最初は0、直すたびに1ずつ増やす");
+    var year = $("w-year").value, name = $("w-name").value.trim(), a = "";
+    if (!/^\d{4}$/.test(year)) errs.push(EN ? "Year must be four digits." : "年は西暦4桁にしてください。");
+    if (!/^[A-Za-z]+-[A-Za-z]+$/.test(name)) errs.push(EN ? "Name must be like Taro-Tanaka (letters only)." : "名前は 名前-苗字 の英字にしてください（例：Taro-Tanaka）。");
+    if (k.a === "number") { var n = parseInt($("w-number").value, 10); if (!(n >= 1 && n <= 999)) errs.push(EN ? "Enter the report number." : "資料番号を入れてください。"); else a = ("000" + n).slice(-3); }
+    else if (k.a === "conf") { a = $("w-conf").value; if (!a) errs.push(EN ? "Choose the conference or journal." : "学会・論文誌を選んでください。"); }
+    else if (k.a === "thesis") a = $("w-thesis").value;
+    else a = k.fixedA;
+    var memo = k.a === "number" ? "" : $("w-memo").value.trim();
+    if (memo && !/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(memo)) errs.push(EN ? "The label may use letters, digits and - only." : "メモは半角英数字と - だけにしてください。");
+    if (memo && ["slide", "poster", "report", "data"].indexOf(memo.split("-")[0]) >= 0 && !k.b) errs.push(EN ? "Do not start the label with a Category B word." : "メモを区分Bの語（slide・poster・report・data）で始めないでください。");
+    var rev = k.draft ? "_v" + ($("w-x").value || "1") + "-" + ($("w-y").value || "0") : "(" + ($("w-rev").value || "0") + ")";
+    var ext = $("w-ext").value;
+    var parts = [year, name, a].concat(k.b ? [k.b] : []).concat(memo ? [memo] : []);
+    $("w-out").textContent = errs.length ? "" : parts.join("_") + rev + "." + ext;
+    $("w-use").disabled = !!errs.length;
+    $("w-err").innerHTML = ""; errs.forEach(function (e) { var li = document.createElement("li"); li.textContent = e; $("w-err").appendChild(li); });
+    show("w-err", errs.length > 0);
+    if ($("w-where")) $("w-where").textContent = errs.length ? "" : k.where[EN ? 1 : 0];
+  }
+  var LOCK_EXT = (new URLSearchParams(location.search).get("ext") || "").toLowerCase();   // 直す元のファイルの形式は変えない（提出画面・Zipの確認から開いたとき）
+  $("w-kind").addEventListener("change", function () { var k = KINDS[this.value]; if (k && !LOCK_EXT) $("w-ext").value = k.ext; update(); });
+  ["w-year", "w-name", "w-number", "w-conf", "w-thesis", "w-memo", "w-rev", "w-x", "w-y", "w-ext"].forEach(function (id) { $(id).addEventListener("input", update); $(id).addEventListener("change", update); });
+  $("w-copy").addEventListener("click", function () {
+    var t = $("w-out").textContent; if (!t) return;
+    var done = function () { $("w-msg").textContent = EN ? "Copied" : "コピーしました"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done); else { var r = document.createRange(); r.selectNode($("w-out")); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand("copy"); done(); }
+  });
+  // ポップアップ（提出画面から開く）：URLの値で初めの答えを入れ、「このファイル名にする」で親の画面に名前を返す
+  const q = new URLSearchParams(location.search);
+  if (q.get("embed") === "1") {
+    $("w-embed").hidden = false; $("w-where").remove();
+    document.querySelectorAll("#wz .label").forEach(function (l) { l.textContent = l.textContent.replace(/^\d+\.\s*/, ""); });   // 番号は要らない   // ポップアップでは「どこから出すか」の案内は要らない
+    $("wz").prepend($("w-result"));   // ポップアップでは、結果とボタンを一番上に固定する（下まで動かさなくてよい）
+    Object.assign($("w-result").style, { position: "sticky", top: "0", background: "#fff", padding: "8px 0", zIndex: "1", borderBottom: "1px solid #ccc" });
+    $("w-use").addEventListener("click", () => {
+      const t = $("w-out").textContent;
+      if (t) parent.postMessage({ type: "gyoseki-filename", name: t }, location.origin);
+    });
+  }
+  if (q.get("kind") && KINDS[q.get("kind")]) { $("w-kind").value = q.get("kind"); $("w-kind").dispatchEvent(new Event("change")); }
+  [["year", "w-year"], ["name", "w-name"], ["number", "w-number"], ["conf", "w-conf"]].forEach(([k, id]) => { if (q.get(k)) $(id).value = q.get(k); });
+  if (LOCK_EXT) {
+    if (![...$("w-ext").options].some((o) => o.text === LOCK_EXT)) $("w-ext").add(new Option(LOCK_EXT));
+    $("w-ext").value = LOCK_EXT; $("w-ext").disabled = true;
+  }
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("zip_done_title", request) }}{% endblock %}
+{% block content %}
+{% set done = {"progress": tr("zip_done_progress", request), "conf": tr("zip_done_conf", request), "talk": tr("zip_done_talk", request),
+               "trip": tr("zip_done_trip", request), "thesis": tr("zip_done_thesis", request)} %}
+<h1>{{ tr("zip_done_title", request) }}</h1>
+<p class="lead">{{ member.name }}</p>
+<ul>
+{% for r in results %}
+  <li>{% if r.ok %}{{ done[r.kind] }}：{% if r.url %}<a href="{{ r.url }}">{{ loc(r.label, request) }}</a>{% else %}{{ loc(r.label, request) }}{% endif %}（{{ tr("zip_n_files", request, n=r.n) }}）{% else %}<strong>{{ tr("zip_not_registered", request) }}</strong>：{{ loc(r.label, request) }}{% endif %}{% if r.error %}　{{ loc(r.error, request) }}{% endif %}</li>
+{% endfor %}
+</ul>
+{% if results|selectattr("kind", "equalto", "progress")|selectattr("ok")|list %}<p>{{ tr("zip_done_data_later", request) }}</p>{% endif %}
+<p><a class="button" href="/progress">{{ tr("progress", request) }}</a>　<a href="/zip?member={{ member.id }}">{{ tr("zip_another", request) }}</a></p>
+{% endblock %}

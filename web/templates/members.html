@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% import "_member_forms.html" as mf with context %}
+{% block title %}{{ tr("members", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("members", request) }}</h1>
+{% if msg %}<p class="notice">{{ msg }}</p>{% endif %}
+<p class="note">{{ tr("members_note_fy", request) }}</p>
+<p class="notice">{{ tr("members_open_note", request) }}</p>
+
+<form method="get" class="inline-form">
+  <label>{{ tr("fiscal_year", request) }} <select name="fy" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == fy %}selected{% endif %}>{{ y }} {{ tr("fiscal_year", request) }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">{{ tr("display", request) }}</button></noscript>
+</form>
+<p><a class="button secondary" href="/members/rollover">{{ tr("rollover", request) }}</a></p>
+
+<h2>{{ tr("fy_label", request, y=fy) }}（{{ tr("n_people", request, n=roster|length) }}）</h2>
+{% if fy != current_fy %}<p class="hint">{{ tr("members_past_note", request) }}</p>{% endif %}
+{% if roster %}
+<div class="table-wrap"><table class="list members-table">
+  <thead><tr><th>{{ tr("name", request) }}</th><th>{{ tr("english_name", request) }}</th><th>{{ tr("position_grade", request) }}</th><th>{{ tr("team", request) }}</th><th>{{ tr("enrollment", request) }}</th><th></th></tr></thead>
+  {% for key, people in groups %}
+  <tbody><tr class="group"><th colspan="6">{{ key or tr("position_unset", request) }}（{{ tr("n_people", request, n=people|length) }}）</th></tr>
+  {% for m in people %}
+  <tr id="m{{ m.id }}"{% if m.id == hl %} class="hit"{% endif %}><td><a class="mname" href="/members/{{ m.id }}">{{ m.name }}</a></td>
+    <td>{{ m.name_en }}</td>
+    <td>{% if "→" in labels[m.id] %}{{ labels[m.id] }}{% else %}{{ m.position or "" }}{% endif %}</td>
+    <td>{{ m.team or "" }}</td><td>{{ m.status or "" }}</td>
+    <td><a class="button secondary small" href="/members/{{ m.id }}/edit">{{ tr("edit", request) }}</a></td></tr>
+  {% endfor %}</tbody>
+  {% endfor %}
+</table></div>
+{% else %}<p class="hint">{{ tr("none_yet", request) }}</p>{% endif %}
+
+{% if upcoming %}
+<h2>{{ tr("upcoming_members", request) }}</h2>
+<ul class="members">{% for m, t in upcoming %}<li id="m{{ m.id }}"><a class="mname" href="/members/{{ m.id }}">{{ m.name }}</a> <span class="hint inline">{{ tr("from_date", request, date=t.start_date) }} {{ t.position }}</span>
+  <a class="button secondary small" href="/members/{{ m.id }}/edit">{{ tr("edit", request) }}</a></li>{% endfor %}</ul>
+{% endif %}
+{% if no_terms %}
+<h2>{{ tr("no_term_members", request) }}</h2>
+<ul class="members">{% for m in no_terms %}<li id="m{{ m.id }}"><a class="mname" href="/members/{{ m.id }}">{{ m.name }}</a>
+  <a class="button secondary small" href="/members/{{ m.id }}/edit">{{ tr("edit", request) }}</a></li>{% endfor %}</ul>
+{% endif %}
+
+<details class="add-member">
+  <summary>{{ tr("add_member", request) }}</summary>
+  {{ mf.basic_form(none) }}
+</details>
+{% endblock %}

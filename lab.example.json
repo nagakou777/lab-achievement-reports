@@ -1,0 +1,99 @@
+{
+  "_説明": "研究室ごとに違う値の初期値。DBを新しく作るとき（DBにまだ値が無いとき）だけ使い、あとは管理画面（研究室の設定・プルダウンの一覧）が正。ここを直しても、動いているDBは変わらない。これは見本（架空の研究室）。cp lab.example.json lab.json で使い始める position_rules は職位・学年ごとの決まり（progress＝進捗資料を出す、thesis＝論文の種類、next＝年度更新での次の学年、finish＝年度更新で修了・卒業にする、ask＝年度更新で確かめる）、graduated_status は修了・卒業の在籍状況、folder_names はNASのフォルダの名前（graduated の {year} は年度）。",
+  "lab_name": {
+    "ja": "見本研究室",
+    "en": "Example Lab"
+  },
+  "home_affiliation": {
+    "ja": "見本大学",
+    "en": "Example University"
+  },
+  "newsletter": {
+    "ja": "見本研究室誌",
+    "en": "Example Newsletter"
+  },
+  "choice_lists": {
+    "positions": [
+      "教授",
+      "准教授",
+      "助教",
+      "D",
+      "M2",
+      "M1",
+      "B4",
+      "その他"
+    ],
+    "member_statuses": [
+      "在籍中",
+      "修了・卒業",
+      "退職・転出"
+    ],
+    "teams": [
+      "A班"
+    ],
+    "journals": [
+      "Example Journal of Engineering"
+    ],
+    "intl_conferences": [
+      "[西暦] International Example Conference (IEC)"
+    ],
+    "affiliations": [
+      "見本株式会社"
+    ],
+    "domestic_conferences": [
+      "[西暦]年見本学会全国大会",
+      "見本学会研究会"
+    ]
+  },
+  "category_a_words": {
+    "Example Journal of Engineering": "ex-journal",
+    "[西暦] International Example Conference (IEC)": "iec",
+    "[西暦]年見本学会全国大会": "ex-general",
+    "見本学会研究会": "ex-workshop"
+  },
+  "short_event_names": {
+    "全国大会": "全国大会",
+    "見本学会研究会": "見本研究会"
+  },
+  "position_rules": {
+    "B4": {
+      "progress": true,
+      "thesis": "BThesis",
+      "next": "M1",
+      "ask": true
+    },
+    "M1": {
+      "progress": true,
+      "thesis": "MThesis",
+      "next": "M2"
+    },
+    "M2": {
+      "progress": true,
+      "thesis": "MThesis",
+      "finish": true,
+      "ask": true
+    },
+    "D": {
+      "progress": true,
+      "thesis": "DThesis",
+      "ask": true
+    }
+  },
+  "graduated_status": "修了・卒業",
+  "folder_names": {
+    "active": "在籍生",
+    "graduated": "{year}年度卒業生",
+    "weekly": "weekly progress",
+    "data": "data",
+    "conference": "conference",
+    "paper": "paper",
+    "trip": "出張",
+    "other": "その他",
+    "internal_talk": "学内発表",
+    "BThesis": "特別研究報告書",
+    "MThesis": "修士論文",
+    "DThesis": "博士論文",
+    "member_records": "システムの記録",
+    "lab_records": "研究室の記録"
+  }
+}

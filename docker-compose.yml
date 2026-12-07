@@ -1,0 +1,19 @@
+# 業績報告システム
+# 起動: docker compose up -d   （.env を書き換えたら up -d で作り直す。restart では反映されない）
+name: gyoseki-report   # アーカイブ管理アプリ（ディレクトリ名 app）とコンテナ名が重ならないように固定する
+
+services:
+  web:
+    build: ./web
+    ports:
+      - "8020:8000"   # 8020番が使われていたら左側を変える
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Tokyo   # 提出日時・バックアップのファイル名を日本時間にする
+    volumes:
+      - ./data:/data   # SQLiteのDBファイル（gyoseki.sqlite3）がここに置かれる
+      - ./lab.json:/srv/lab.json:ro   # 研究室ごとの値の初期値（DBを新しく作るときだけ使う。あとは管理画面が正。web/core/lab.py）
+      - ./README.md:/srv/README.md:ro   # 管理画面の「仕様の文書」で読むだけ（docs_view.py）
+      - ./docs:/srv/docs:ro
+    restart: unless-stopped

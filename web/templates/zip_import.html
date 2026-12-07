@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("zip_title", request) }}{% endblock %}
+{% block content %}
+<p><a href="/">{{ tr("brand", request) }}</a></p>
+<h1>{{ tr("zip_title", request) }}</h1>
+{% if not ready %}<div class="errors"><p>{{ tr("not_ready", request) }}</p></div>{% endif %}
+{% if errors %}<div class="errors"><ul>{% for e in errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>{% endif %}
+<div class="notice">
+  <p><a href="/readme/naming">{{ tr("naming_rules_title", request) }}</a>（<code>{{ tr("zip_rule_pattern", request) }}</code>）{{ tr("zip_intro", request) }}</p>
+  <p>{{ tr("zip_limits", request, total=(upload_limits.max_total_bytes / 1048576)|int, one=(upload_limits.max_file_bytes / 1048576)|int) }}</p>
+</div>
+<form method="post" action="/zip/preview" enctype="multipart/form-data" class="section">
+  <div class="field"><label class="label" for="member_id">{{ tr("zip_whose", request) }}</label>
+    <select name="member_id" id="member_id" required>
+      <option value="">{{ tr("choose", request) }}</option>
+      {% for m in members %}<option value="{{ m.id }}" {% if m.id == member_id %}selected{% endif %}>{{ m.name }}（{{ m.position }}）</option>{% endfor %}
+    </select></div>
+  <div class="field"><label class="label" for="zipfile">{{ tr("zip_file", request) }}</label>
+    <input type="file" name="zipfile" id="zipfile" accept=".zip" required></div>
+  <button type="submit">{{ tr("zip_read", request) }}</button>
+</form>
+{% endblock %}

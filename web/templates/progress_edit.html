@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("edit_progress", request) }}{% endblock %}
+{% block content %}
+<p><a href="/progress/{{ p.id }}">← {{ tr("material_page", request) }}</a></p>
+<h1>{{ tr("edit_progress", request) }}</h1>
+<p class="lead">{{ member.name }}・{{ code(p) }}</p>
+<p class="note">{{ tr("edit_progress_note", request) }}</p>
+<form method="post" class="section" data-unsaved>
+  <div class="field"><label class="label" for="title">{{ tr("progress_title", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    <input id="title" type="text" name="title" value="{{ p.title }}" required></div>
+  <div class="field"><label class="label" for="meeting_date">{{ tr("meeting_date", request) }} <span class="req">{{ tr("required", request) }}</span></label>
+    <input id="meeting_date" type="date" name="meeting_date" value="{{ p.meeting_date }}" required></div>
+  <div class="field"><label class="label" for="prev_id">{{ tr("previous_material_link", request) }} <span class="opt">{{ tr("optional", request) }}</span></label>
+    <select id="prev_id" name="prev_id"><option value="">{{ tr("no_previous_material", request) }}</option>
+      {% for x in previous %}<option value="{{ x.id }}" {% if p.prev_id == x.id %}selected{% endif %}>{{ code(x) }} {{ x.title }}</option>{% endfor %}
+    </select></div>
+  <div class="field"><span class="label">{{ tr("coauthors", request) }} <span class="opt">{{ tr("optional", request) }}</span></span>
+    <div class="radios">{% for m in others %}<label><input type="checkbox" name="coauthors" value="{{ m.id }}" {% if m.id in coauthors %}checked{% endif %}> {{ m.name }}</label>{% endfor %}</div></div>
+  <div class="actions"><button type="submit" class="primary">{{ tr("save_button", request) }}</button></div>
+</form>
+{% endblock %}

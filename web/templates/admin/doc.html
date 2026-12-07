@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block page %}<a href="/admin/docs">仕様の文書</a> &gt; {{ name }}{% endblock %}
+{% block guide %}setup{% endblock %}
+{% block admin %}
+<nav class="doc-tabs" aria-label="文書">{% for n, rel, t in docs %}{% if n == name %}<strong>{{ n }}</strong>{% else %}<a href="/admin/docs/{{ n }}">{{ n }}</a>{% endif %}{% if not loop.last %} ｜ {% endif %}{% endfor %}</nav>
+<div class="doc">{{ html|safe }}</div>
+{% endblock %}

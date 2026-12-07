@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("notification_history", request) }}{% endblock %}
+{% block guide %}notify{% endblock %}
+{% block admin %}
+<h1>{{ tr("teams_reminders", request) }}</h1>
+<nav class="tabs"><a href="/admin/notifications">{{ tr("reminder_targets", request) }}</a><a href="/admin/notifications/history" aria-current="page">{{ tr("notification_history", request) }}</a></nav>
+<p class="lead">直近100件。状態が failed のものは、エラーの欄に理由が出ます。</p>
+<div class="scroll">
+<table>
+  <tr><th>作成日時</th><th>種類</th><th>対象</th><th>状態</th><th>試行回数</th><th>送信日時</th><th>エラー</th></tr>
+  {% for n in notifications %}
+  <tr><td>{{ n.created_at }}</td><td>{% if n.target_type == "report" %}業績登録{% elif n.target_type == "trip" %}出張（{{ "予定" if n.channel == "teams-trip-plan" else "報告" }}）{% elif n.target_type == "digest" %}週1回のリマインド{% else %}その他{% endif %}</td>
+    <td>{% if n.target_type == "report" %}<a href="/reports/{{ n.target_id }}">報告 #{{ n.target_id }}</a>{% elif n.target_type == "trip" %}<a href="/trips/{{ n.target_id }}">出張 #{{ n.target_id }}</a>{% elif n.target_type == "digest" %}{{ (n.target_id // 100) }}年 第{{ n.target_id % 100 }}週{% else %}{{ names.get(n.target_id, "メンバー #" ~ n.target_id) }}{% endif %}</td>
+    <td class="{{ 'ok' if n.status == 'sent' else 'ng' if n.status == 'failed' else '' }}">{{ n.status }}</td><td>{{ n.attempts }}</td><td>{{ n.sent_at or "" }}</td><td>{{ n.last_error }}</td></tr>
+  {% else %}<tr><td colspan="7">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

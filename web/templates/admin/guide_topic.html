@@ -1,0 +1,19 @@
+{% extends "admin/base.html" %}
+{% block page %}<a href="/admin/guide">{{ tr("admin_guide", request) }}</a> &gt; {{ title }}{% endblock %}
+{% block admin %}
+<h1>{{ title }}</h1>
+<p class="lead">{{ when }}</p>
+<h2>手順</h2>
+<ol class="guide-steps">
+  {% for head, body in steps %}<li><strong>{{ head }}</strong><span>{{ body }}</span></li>{% endfor %}
+</ol>
+{% if links %}
+<h2>使う画面</h2>
+<p class="guide-actions">{% for name, url in links %}<a class="button {{ '' if loop.first else 'secondary' }}" href="{{ url }}">{{ name }}</a>{% endfor %}</p>
+{% endif %}
+{% if notes %}
+<h2>気をつけること</h2>
+<ul class="guide-list">{% for n in notes %}<li>{{ n }}</li>{% endfor %}</ul>
+{% endif %}
+<p><a href="/admin/guide">← {{ tr("admin_guide", request) }}</a></p>
+{% endblock %}

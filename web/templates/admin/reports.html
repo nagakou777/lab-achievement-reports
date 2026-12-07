@@ -1,0 +1,18 @@
+{% extends "admin/base.html" %}
+{% block page %}{{ tr("report_delete_title", request) }}{% endblock %}
+{% block guide %}delete{% endblock %}
+{% block admin %}
+<h1>{{ tr("report_delete_title", request) }}</h1>
+<p class="note">閲覧・修正は、ログインなしの<a href="/reports">報告の一覧</a>からできます。ここでできるのは削除だけです（DBの行に印が付き、一覧・{{ newsletter_name() }}・HPの出力から消えます）。NASのフォルダとファイルは消しません（要らなければ本人がエクスプローラーで消します）。</p>
+{% include "_fy_select.html" %}
+<div class="scroll">
+<table>
+  <tr><th>日付</th><th>氏名</th><th>種類</th><th>題目・用件</th><th></th></tr>
+  {% for r in rows %}
+  <tr><td>{{ r.event_date }}</td><td>{{ r.member_name }}</td><td>{{ category_names.get(r.category, r.category) }}{% if r.went_on_trip %}＋出張{% endif %}</td>
+      <td><a href="/reports/{{ r.id }}">{{ r.title or "（題目なし）" }}</a></td>
+      <td><form method="post" action="/admin/reports/{{ r.id }}/delete" class="inline" data-msg="「{{ r.title or '題目なし' }}」を削除しますか？" onsubmit="return confirm(this.dataset.msg)"><button type="submit" class="danger">削除</button></form></td></tr>
+  {% else %}<tr><td colspan="5">まだありません</td></tr>{% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("rollover", request) }}{% endblock %}
+{% macro select(name, options, current, blank="") %}
+  <select name="{{ name }}" aria-label="{{ name }}">
+    {% if blank %}<option value="" {% if not current %}selected{% endif %}>{{ blank }}</option>{% endif %}
+    {% if current and current not in options %}<option value="{{ current }}" selected>{{ current }}</option>{% endif %}
+    {% for o in options %}<option value="{{ o }}" {% if o == current %}selected{% endif %}>{{ o }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+{% block content %}
+<p><a href="/members">{{ tr("back_members", request) }}</a></p>
+<h1>{{ tr("rollover_heading", request, fy=fy) }}</h1>
+{% if msg %}<div class="errors"><p>{{ msg }}</p></div>{% endif %}
+<p class="lead">{{ tr("rollover_lead", request, prev=fy - 1, end=fy ~ "-03-31", start=start) }}</p>
+<div class="notice">
+  <ul>
+    <li>{{ tr("rollover_note_ask", request) }}</li>
+    <li>{{ tr("rollover_note_same", request) }}</li>
+    <li>{{ tr("rollover_note_open", request) }}</li>
+  </ul>
+</div>
+<form method="get" class="inline-form"><label>{{ tr("fiscal_year", request) }} <input type="text" name="fy" value="{{ fy }}" inputmode="numeric" class="year-input"></label><button type="submit" class="secondary small">{{ tr("display", request) }}</button></form>
+
+<form method="post" action="/members/rollover">
+<input type="hidden" name="fy" value="{{ fy }}">
+<div class="scroll">
+<table>
+  <tr><th>{{ tr("name", request) }}</th><th>{{ tr("rollover_last", request, prev=fy - 1) }}</th><th>{{ tr("position_grade", request) }}</th><th>{{ tr("team", request) }}</th><th>{{ tr("enrollment", request) }}</th></tr>
+  {% for r in rows %}
+  <tr{% if r.ask and not r.recorded %} class="ask"{% endif %}>
+    <td>{{ r.m.name }}{% if r.ask and not r.recorded %} <strong class="ng">{{ tr("needs_check", request) }}</strong>{% endif %}</td>
+    <td>{{ term_text(r.m) }}</td>
+    {% if r.recorded %}
+    <td colspan="3" class="hint">{{ tr("rollover_recorded", request, term=term_text(r.recorded)) }}</td>
+    {% else %}
+    <td>{{ select("position_" ~ r.m.id, positions, r.position) }}</td>
+    <td>{{ select("team_" ~ r.m.id, teams, r.team, blank=tr("team_undefined", request)) }}</td>
+    <td>{{ select("status_" ~ r.m.id, statuses, r.status) }}</td>
+    {% endif %}
+  </tr>
+  {% else %}<tr><td colspan="5">{{ tr("none_yet", request) }}</td></tr>{% endfor %}
+</table>
+</div>
+<p class="hint">{{ tr("rollover_newcomers", request, start=start) }}</p>
+<label><input type="checkbox" name="confirm" value="yes" required> {{ tr("rollover_confirm", request, start=start) }}</label>
+<p><button type="submit">{{ tr("rollover_submit", request, start=start) }}</button></p>
+</form>
+{% endblock %}

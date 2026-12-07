@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("user_guide", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("user_guide", request) }}</h1>
+<p class="lead">{{ tr("readme_lead", request) }}</p>
+
+<h2>{{ tr("readme_by_task", request) }}</h2>
+<div class="cards">
+  <a class="card" href="/readme/progress"><h3>{{ tr("progress", request) }}</h3><p>{{ tr("readme_progress_summary", request) }}</p></a>
+  <a class="card" href="/readme/reports"><h3>{{ tr("brand", request) }}</h3><p>{{ tr("readme_reports_summary", request) }}</p></a>
+  <a class="card" href="/readme/photos"><h3>{{ tr("activity_photos", request) }}</h3><p>{{ tr("readme_photos_summary", request) }}</p></a>
+  <a class="card" href="/readme/other"><h3>{{ tr("readme_other_title", request) }}</h3><p>{{ tr("readme_other_summary", request) }}</p></a>
+</div>
+
+<h2>{{ tr("readme_rules_tools", request) }}</h2>
+<div class="cards">
+  <a class="card" href="/readme/fields"><h3>{{ tr("readme_fields_title", request) }}</h3><p>{{ tr("home_fields_note", request) }}</p></a>
+  <a class="card" href="/readme/naming"><h3>{{ tr("naming_rules_title", request) }}</h3><p>{{ tr("home_naming_rules_note", request) }}</p></a>
+  <a class="card" href="/documents"><h3>{{ tr("documents_title", request) }}</h3><p>{{ tr("documents_note", request) }}</p></a>
+  <a class="card" href="/readme/naming/wizard"><h3>{{ tr("home_naming_action", request) }}</h3><p>{{ tr("home_naming_action_note", request) }}</p></a>
+</div>
+
+<h2>{{ tr("readme_overview_heading", request) }}</h2>
+<p>{{ tr("readme_overview_intro", request) }}</p>
+<ul class="guide-list">
+  <li><strong>{{ tr("readme_overview_records", request) }}</strong> — {{ tr("readme_overview_records_note", request) }}</li>
+  <li><strong>{{ tr("readme_overview_storage", request) }}</strong> — {{ tr("readme_overview_storage_note", request) }}</li>
+  <li><strong>{{ tr("readme_overview_review", request) }}</strong> — {{ tr("readme_overview_review_note", request) }}</li>
+</ul>
+
+<p class="note">{{ tr("readme_help_note", request) }} <a href="/sitemap">{{ tr("sitemap", request) }}</a></p>
+{% endblock %}

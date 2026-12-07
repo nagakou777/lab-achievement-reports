@@ -1,0 +1,4 @@
+{# NASのフォルダのパスと「パスをコピー」ボタン。エクスプローラーのアドレス欄に貼って開く。 #}
+{% macro path(unc, id, label="") %}
+<div class="path"><code id="{{ id }}">{{ unc }}</code><button type="button" class="copy secondary small" data-target="{{ id }}">{{ label or tr("copy_path", request) }}</button></div>
+{% endmacro %}

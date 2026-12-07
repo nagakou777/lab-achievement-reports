@@ -1,0 +1,5 @@
+{# 一覧の年度の絞り込み（fy・years を渡す） #}
+<form method="get" class="inline-form">
+  <label>{{ tr("fiscal_year", request) }} <select name="fy" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == fy %}selected{% endif %}>{{ y }} {{ tr("fiscal_year", request) }}</option>{% endfor %}</select></label>
+  <noscript><button type="submit">{{ tr("display", request) }}</button></noscript>
+</form>

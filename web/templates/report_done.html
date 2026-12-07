@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_path.html" import path with context %}
+{% from "_open.html" import file_list with context %}
+{% block content %}
+<h1>{{ tr("saved" if updated else "submitted", request) }}</h1>
+{% if upload_errors %}
+<div class="errors"><p>{{ tr("upload_failed", request) }}</p>
+<ul>{% for e in upload_errors %}<li>{{ loc(e, request) }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% for n in notices %}<div class="warnings"><p>{{ loc(n, request) }}</p></div>{% endfor %}
+<p>{{ tr("report_available", request) }}（<a href="/reports">{{ tr("reports", request) }}</a>）</p>
+<p class="linkbox"><a href="{{ detail_url }}">{{ detail_url }}</a></p>
+{% set opened = file_links("report", report_id, "attachment", request) %}
+{% if opened %}<h2>{{ tr("submitted_files", request) }}</h2>
+{{ file_list(opened) }}{% endif %}
+{% if folder_unc %}
+<h2>{{ tr("nas_folder_title", request) }}</h2>
+<p>{{ tr("copy_files", request) }}</p>
+{{ path(folder_unc, "folder") }}
+{% endif %}
+{% if trip %}
+<div class="notice"><p>{{ tr("trip_files_later", request) }}</p>
+<p><a class="button" href="/trips/{{ trip.id }}">{{ tr("submit_trip_files", request) }}</a></p></div>
+{% endif %}
+{% if trip %}<p class="actions-row"><a class="button secondary" href="/trips/{{ trip.id }}">{{ tr("open_trip", request) }}</a></p>{% endif %}
+{% if can_add_award and award_url %}<div class="notice"><p>{{ tr("award_registered", request) }}</p>
+<p><a class="button secondary" href="{{ award_url }}">{{ tr("edit_registered_award", request) }}</a></p></div>
+{% elif can_add_award and not updated %}<div class="notice"><p>{{ tr("award_after_submit", request) }}</p>
+<p><a class="button secondary" href="/report?category=E&amp;award_for={{ report_id }}">{{ tr("register_award", request) }}</a></p></div>{% endif %}
+<p><a href="/report">{{ tr("new_report", request) }}</a></p>
+
+{% endblock %}

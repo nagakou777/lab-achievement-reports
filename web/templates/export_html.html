@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}HP用のHTML{% endblock %}
+{% block content %}
+{% set page = "archive_en.html" if en else "archive.html" %}
+<h1>HP用のHTML {{ year }}年（{{ "英語版" if en else "日本語版" }}）</h1>
+<p class="actions-row">
+  <a class="button{% if en %} secondary{% endif %}" href="?year={{ year }}">日本語版（archive.html）</a>
+  <a class="button{% if not en %} secondary{% endif %}" href="?year={{ year }}&amp;site=en">英語版（archive_en.html）</a>
+</p>
+<form method="get" class="inline-form">
+  {% if en %}<input type="hidden" name="site" value="en">{% endif %}
+  <label>年 <select name="year" onchange="this.form.submit()">
+    {% for y in years %}<option value="{{ y }}" {% if y == year %}selected{% endif %}>{{ y }}年（1〜12月）</option>{% endfor %}
+  </select></label>
+</form>
+<p class="note">{{ page }} の各見出しの中にある <code>&lt;details class="year"&gt;</code> の{{ year }}年の部分を、下のHTMLで置き換えてください。年ごとの件数（year_count）は数えて入れてあります。</p>
+{% if en %}
+<div class="notice">
+  <p><strong>英語版に載るのは、今の英語版HPと同じ2つです。</strong></p>
+  <ul>
+    <li>Journal and International Conference：日本語版の「投稿論文・国際会議」の全部。日本語で書いた論文誌の論文は、英語の題目・誌名から作り「[in Japanese]」を付けます</li>
+    <li>Awards：英語で書かれた受賞だけ（日本語の賞は、今までも英語版に載せていません）</li>
+  </ul>
+  <p>研究会・特許は、英語版には見出しがありません。書き方は日本語版と同じく{{ newsletter_name() }}に合わせています。</p>
+</div>
+{% if missing %}
+<div class="warnings">
+  <p>英語の欄が足りないので、英語版に出していない論文があります。報告の「直す」で書いてください：</p>
+  <ul>{% for r, d, what in missing %}<li><a href="/reports/{{ r.id }}/edit">{{ r.title }}</a>（{{ r.member_name }}）：{{ what }}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+{% else %}
+<div class="notice">
+  <p><strong>書き方は{{ newsletter_name() }}と同じです。</strong>HPの書き方は特に決まっていないので、{{ newsletter_name() }}に合わせています。貼る前に、HPのほかの項目と見比べてください。既存のHPと違いやすいところ：</p>
+  <ul>
+    <li>国際会議・論文誌（英語）の共著者の所属（<code>Taro Tanaka* … (*Example Corp.)</code>）を付けます。既存の項目に付いていなければ、どちらかにそろえてください</li>
+    <li>ページ・会期のつなぎはENダッシュ（<code>pp. 37–42</code>、<code>2025.9.8–12</code>）です。既存の項目がハイフン（<code>-</code>）なら気をつけてください</li>
+    <li>名前はフルネームです。既存の項目に略した形（<code>T. Tanaka</code>）があれば気をつけてください</li>
+  </ul>
+</div>
+{% endif %}
+<p class="note">見出しの件数（sec_count）は、このシステムに入っている件数です。過去の業績をまだ取り込んでいない間は、HPの件数と合わないので、HPの数字に今年の増えた分を足してください。</p>
+
+{% for b in blocks %}
+<div class="copy-block">
+  <div class="copy-head"><h3>{{ b.label }}（{{ year }}年 {{ b.count }}件、このシステム全体 {{ b.total }}件）<span class="hint">{{ page }} の id="{{ b.id }}"</span></h3>
+    <button type="button" class="copy" data-target="html{{ loop.index }}">コピー</button></div>
+  <textarea id="html{{ loop.index }}" class="code" rows="{{ [b.count + 6, 24]|min }}" readonly>{{ b.html }}</textarea>
+  {% if b.rows %}
+  <details><summary>見た目を確かめる</summary>
+    <div class="paper hp-preview">{{ b.html|replace('<details class="year">', '<details class="year" open>')|safe }}</div>
+  </details>
+  {% endif %}
+</div>
+{% endfor %}
+
+{% endblock %}

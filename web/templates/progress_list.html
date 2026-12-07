@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ tr("progress", request) }}{% endblock %}
+{% block content %}
+<h1>{{ tr("progress", request) }}</h1>
+<p><a class="button" href="/progress/new">{{ tr("progress_upload", request) }}</a></p>
+<form method="get" class="inline-form">
+  <label>{{ tr("fiscal_year", request) }} <select name="fy" onchange="this.form.submit()">{% for y in years %}<option value="{{ y }}" {% if y == fy %}selected{% endif %}>{{ y }} {{ tr("fiscal_year", request) }}</option>{% endfor %}</select></label>
+  <input type="hidden" name="view" value="{{ view }}">
+  <noscript><button type="submit">{{ tr("display", request) }}</button></noscript>
+</form>
+<nav class="tabs" aria-label="{{ tr('view_switch', request) }}">
+  <a href="/progress?fy={{ fy }}&view=member" {% if view == "member" %}aria-current="page"{% endif %}>{{ tr("by_member", request) }}</a>
+  <a href="/progress?fy={{ fy }}&view=team" {% if view == "team" %}aria-current="page"{% endif %}>{{ tr("by_team", request) }}</a>
+  <a href="/progress?fy={{ fy }}&view=meeting" {% if view == "meeting" %}aria-current="page"{% endif %}>{{ tr("by_meeting", request) }}</a>
+</nav>
+<p>{{ fy }} {{ tr("fiscal_year", request) }}：{{ count }}{{ tr("progress_count", request) }}</p>
+
+{% macro item(p, who="") %}
+<li class="pitem">
+  <div class="pitem-head"><span class="pcode">{{ code(p) }}</span><a href="/progress/{{ p.id }}">{{ p.title }}</a>{% if p.source_later %} <span class="badge">{{ tr("source_missing", request) }}</span>{% endif %}</div>
+  <div class="hint">{{ tr("by_meeting", request) }} {{ p.meeting_date }}{% if who %}・{{ who }}{% endif %}</div>
+</li>
+{% endmacro %}
+
+{% if view == "member" %}
+  {% for m, rows in by_member %}
+  <section class="group">
+    <h2><a href="/members/{{ m.id }}">{{ m.name }}</a> <span class="hint inline">{{ m.position }}・{{ rows|length }}{{ tr("result_count", request) }}</span></h2>
+    {% if rows %}<ul class="plist">{% for x in rows %}{{ item(x.p, tr("coauthor_created", request, name=x.p.member_name) if x.role == "coauthor" else "") }}{% endfor %}</ul>
+    {% else %}<p class="hint">{{ tr("no_data_this_year", request) }}</p>{% endif %}
+  </section>
+  {% endfor %}
+{% elif view == "team" %}
+  <p class="hint">{{ tr("team_note", request) }}</p>
+  {% for team, people in teams %}
+  <section class="group">
+    <h2>{{ team or tr("team_undefined", request) }} <span class="hint inline">{{ tr("n_people", request, n=people|length) }}・{{ people|map(attribute=1)|map("length")|sum }}{{ tr("result_count", request) }}</span></h2>
+    {% for m, rows in people %}
+    <h3><a href="/members/{{ m.id }}">{{ m.name }}</a> <span class="hint inline">{{ m.position }}・{{ rows|length }}{{ tr("result_count", request) }}</span></h3>
+    {% if rows %}<ul class="plist">{% for x in rows %}{{ item(x.p, tr("coauthor_created", request, name=x.p.member_name) if x.role == "coauthor" else "") }}{% endfor %}</ul>
+    {% else %}<p class="hint">{{ tr("no_data_this_year", request) }}</p>{% endif %}
+    {% endfor %}
+  </section>
+  {% endfor %}
+{% else %}
+  {% for mt in meetings %}
+  <section class="group">
+    <h2>{{ mt.date }}〜{{ mt.end[5:] }}{{ tr("by_meeting", request) }} <span class="hint inline">{{ mt.rows|length }}{{ tr("result_count", request) }}</span></h2>
+    <ul class="plist">{% for p in mt.rows %}{{ item(p, p.member_name) }}{% endfor %}</ul>
+    {% if mt.missing %}<p class="hint">{{ tr("not_uploaded", request) }}{{ mt.missing|join("、") }}</p>{% endif %}
+  </section>
+  {% else %}<p class="hint">{{ tr("no_data_this_year", request) }}</p>{% endfor %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ tr("brand", request) }}</h1>
+<p class="lead">{{ tr("home_lead", request) }}</p>
+
+<h2>{{ tr("home_submit_heading", request) }}</h2>
+<div class="cards">
+  <a class="card" href="/progress/new">
+    <h3>{{ tr("progress_upload", request) }}</h3>
+    <p>{{ tr("home_progress_action_note", request) }}</p>
+  </a>
+  <a class="card" href="/report">
+    <h3>{{ tr("home_report_action", request) }}</h3>
+    <p>{{ tr("home_report_action_note", request) }}</p>
+  </a>
+  <a class="card" href="/photos">
+    <h3>{{ tr("home_photo_action", request) }}</h3>
+    <p>{{ tr("home_photo_action_note", request) }}</p>
+  </a>
+</div>
+
+<h2>{{ tr("home_view_heading", request) }}</h2>
+<form method="get" action="/me" class="inline-form me-form">
+  <label for="me">{{ tr("home_my_page", request) }}</label>
+  <select id="me" name="id" required onchange="if (this.value) this.form.submit()">
+    <option value="">{{ tr("choose", request) }}</option>
+    {% for m in members %}<option value="{{ m.id }}">{{ m.name }}</option>{% endfor %}
+  </select>
+  <noscript><button type="submit" class="primary">{{ tr("open", request) }}</button></noscript>
+</form>
+<p class="note">{{ tr("home_my_page_note", request) }}</p>
+<div class="cards">
+  <a class="card" href="/progress"><h3>{{ tr("progress", request) }}</h3><p>{{ tr("home_progress_view_note", request) }}</p></a>
+  <a class="card" href="/reports"><h3>{{ tr("reports", request) }}</h3><p>{{ tr("home_reports_view_note", request) }}</p></a>
+  <a class="card" href="/photos/events"><h3>{{ tr("home_event_photos", request) }}</h3><p>{{ tr("home_event_photos_note", request) }}</p></a>
+</div>
+
+<h2>{{ tr("home_rules_heading", request) }}</h2>
+<div class="cards">
+  <a class="card" href="/readme/fields"><h3>{{ tr("readme_fields_title", request) }}</h3><p>{{ tr("home_fields_note", request) }}</p></a>
+  <a class="card" href="/stats"><h3>{{ tr("stats", request) }}</h3><p>{{ tr("home_stats_note", request) }}</p></a>
+  <a class="card" href="/readme/naming/wizard"><h3>{{ tr("home_naming_action", request) }}</h3><p>{{ tr("home_naming_action_note", request) }}</p></a>
+</div>
+
+<p class="note"><a href="/sitemap">{{ tr("sitemap", request) }}</a>：{{ tr("sitemap_lead", request) }}</p>
+{% endblock %}

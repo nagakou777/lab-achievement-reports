@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ 'en' if request.state.language == 'en' else 'ja' }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ tr("brand", request) }}{% endblock %}｜{{ tr("lab_name", request) }}</title>
+<link rel="stylesheet" href="{{ asset("style.css") }}">
+</head>
+<body>
+<a class="skip" href="#main">{{ tr("skip", request) }}</a>
+<header class="top">
+  <a class="brand" href="/">{{ tr("brand", request) }}</a>
+  <nav aria-label="{{ tr('view_switch', request) }}">
+    <a href="/progress/new">{{ tr("progress_upload", request) }}</a>
+    <a href="/progress">{{ tr("progress", request) }}</a>
+    <a href="/sitemap">{{ tr("sitemap", request) }}</a>
+    <a href="/readme">{{ tr("user_guide", request) }}</a>
+    <a href="/admin" class="quiet">{{ tr("admin", request) }}</a>
+    {% if admin_user(request) %}<form method="post" action="/admin/logout" class="nav-form"><button type="submit" class="nav-button">{{ tr("logout", request) }}</button></form>{% endif %}
+    <a href="?lang={{ 'ja' if request.state.language == 'en' else 'en' }}">{{ tr("language", request) }}</a>
+  </nav>
+</header>
+<main id="main">
+{% if msg %}<p class="msg" role="status">{{ msg }}</p>{% endif %}
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">{{ tr("brand", request) }} {{ app_version }}</footer>
+<script src="{{ asset("copy.js") }}"></script>
+<script src="{{ asset("submit.js") }}"></script>
+<script src="{{ asset("dropzone.js") }}"></script>
+<script src="{{ asset("filename-check.js") }}"></script>
+</body>
+</html>
